@@ -1,0 +1,5 @@
+[
+  {"id":"demo-1","territory":"Demo","use":"office","checked":"2026-12-15","active":true,"authorized":true,"identity_verified":true},
+  {"id":"demo-2","territory":"Demo","use":"office","checked":"2026-12-15","active":true,"authorized":false,"identity_verified":true},
+  {"id":"demo-3","territory":"Demo","use":"office","checked":"2026-11-01","active":true,"authorized":true,"identity_verified":true}
+]
