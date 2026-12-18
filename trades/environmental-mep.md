@@ -1,6 +1,6 @@
 # Environmental and tank services leads in New York State outside New York City
 
-**Status:** draft page, refreshed 2026-12-18 against main at commit `4a174e4`. The bulk storage connector is active and was run for this page. Not established yet: the source's reuse terms (still `to_verify`) and the inference itself, which is a recipe, not a validated prediction.
+**Status:** draft page, refreshed 2026-12-18 against main at commit `40ff1a1`. The bulk storage connector is active and was run for this page. Its reuse terms are recorded as `verified` in the catalog (published factual records). The inference remains a recipe, not a validated prediction.
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers environmental and tank services (trade id `environmental_mep`).
 
@@ -22,26 +22,27 @@ One source signals this trade: the state's bulk storage registry. An active faci
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
-| `us_ny.dec_bulk_storage` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/pteg-c78n.json | Active petroleum and chemical bulk storage facilities | `active` | `source_county_field` | `to_verify` |
+| `us_ny.dec_bulk_storage` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/pteg-c78n.json | Active petroleum and chemical bulk storage facilities | `active` | `source_county_field` | `verified` |
 | `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one. Records that cannot be resolved are left out of county-filtered results.
 - `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it. Do not redistribute derived data from these sources until the terms are verified.
+- `verified` means the reuse terms were checked and allow republishing published factual records. `restricted` means the terms limit the use itself, and the kit does not prospect from that source.
 - SAM.gov is listed in the catalog but is on hold (`planned`). Open federal bids are not read by this kit today.
 
-A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 66, `water_treatment` 66, `solar_electrical` 44, `post_construction_cleaning` 38, `elevator_services` 25, `environmental_mep` 14, `roofing` 13.
+A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 80, `water_treatment` 80, `solar_electrical` 56, `elevator_services` 32, `environmental_mep` 17, `roofing` 15.
 
 ## Example opportunity
 
-This is the signal in the worked example below, read through the kit's four questions.
-- Why now: NYS DEC lists CBS facility 7-000013 as Active in the statewide bulk storage registry.
-- What proves it: source `us_ny.dec_bulk_storage`, record id `CBS:7-000013`, read on 2026-12-18. The record URL resolves (see the receipt check).
-- How confident: observed: NYS DEC bulk storage program record: CBS:7-000013; Site status: Active; Site type: Other; Dataset granularity: NYS DEC pteg-c78n lists one row per tank; this signal deduplicates by program record and hashes the first matching row. Check record_url for all tanks at this facility.. Inferred: Bulk storage tank inspection, compliance testing, environmental remediation, or mechanical service. Basis: Active NYS DEC petroleum and chemical bulk storage facilities carry recurring tank inspection, leak-detection, and environmental compliance obligations. Confidence: low.
-- What next: Review the NYS DEC facility record for tank ages and inspection due dates, then verify who handles environmental and tank compliance for the site.
+The worked example below returns one real signal. Read it through the kit's four questions:
+- Why now: the connector restates that record's dated trigger or stated status in `why_now`.
+- What proves it: the receipt, with a record URL that returns exactly that record and a hash of it.
+- How confident: `observed` lists what the record states. `inferred` holds the connector's standing reasoning, with a confidence label and no probability.
+- What next: the connector's standing verification step.
 
 ## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `4a174e4`, with no account or key.
+Run on 2026-12-18 against main at commit `40ff1a1`, with no account or key.
 
 Prompt the operator gave: "Get me leads for a tank testing and environmental services company in Onondaga County, New York."
 
@@ -49,7 +50,7 @@ Command:
 
     python3 -m connectors.us_ny.dec_bulk_storage --county Onondaga --limit 1
 
-Output, exactly as printed except the fields marked withheld. Those fields would republish a record's content, and the source's reuse terms are still `to_verify`. The receipt is real and resolves.
+Output, as printed. The catalog records this source's reuse terms as `verified` (published factual records). Phone numbers and personal contact details stay off this page either way.
 
 ```json
 [
@@ -59,9 +60,12 @@ Output, exactly as printed except the fields marked withheld. Those fields would
     "synthetic": false,
     "jurisdiction": "US-NY",
     "county": "Onondaga",
-    "locality": "[withheld: reuse terms not yet checked]",
-    "address": "[withheld: reuse terms not yet checked]",
-    "geo": "[withheld: reuse terms not yet checked]",
+    "locality": "LIVERPOOL",
+    "address": "103 LUTHER AVENUE",
+    "geo": {
+      "lat": 43.08773,
+      "lon": -76.16654
+    },
     "trades": [
       "environmental_mep"
     ],
@@ -69,12 +73,13 @@ Output, exactly as printed except the fields marked withheld. Those fields would
     "event_date": null,
     "why_now": "NYS DEC lists CBS facility 7-000013 as Active in the statewide bulk storage registry.",
     "observed": [
-      "NYS DEC bulk storage program record: CBS:7-000013",
-      "Facility name: [withheld: reuse terms not yet checked]",
+      "NYS DEC bulk storage program_number: 7-000013",
+      "Program type: CBS",
+      "Facility name: UNIFIRST CORP.",
       "Site status: Active",
       "Site type: Other",
-      "Recorded ZIP code: [withheld: reuse terms not yet checked]",
-      "Dataset granularity: NYS DEC pteg-c78n lists one row per tank; this signal deduplicates by program record and hashes the first matching row. Check record_url for all tanks at this facility."
+      "Recorded ZIP code: 13088",
+      "Dataset granularity: NYS DEC pteg-c78n has multiple tank/material rows per program_number (and reuses some program_numbers across program_types); record_url returns all rows for program_number and content_sha256 hashes the first matching active row."
     ],
     "inferred": {
       "demand": "Bulk storage tank inspection, compliance testing, environmental remediation, or mechanical service",
@@ -87,17 +92,17 @@ Output, exactly as printed except the fields marked withheld. Those fields would
     "receipt": {
       "source_id": "us_ny.dec_bulk_storage",
       "source_url": "https://data.ny.gov/resource/pteg-c78n.json",
-      "record_url": "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000013",
-      "record_id": "CBS:7-000013",
-      "retrieved_at": "2026-12-18T18:17:37.014597+00:00",
+      "record_url": "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000013&program_type=CBS",
+      "record_id": "7-000013",
+      "retrieved_at": "2026-12-18T18:27:02.612317+00:00",
       "content_sha256": "8065ce00f0d695f9b400d252e50719522115c87c3d19aca541fa58440c0b2d21",
-      "redistribution": "to_verify"
+      "redistribution": "verified"
     }
   }
 ]
 ```
 
-Receipt check, same day: the record URL returned HTTP 200 with 4 rows (one per tank at the facility); the SHA-256 recomputed from the first row matched `content_sha256`. The record id here is `CBS:` plus the source's `program_number`, so compare the number after the prefix.
+Receipt check, same day: the record URL returned HTTP 200 with 4 rows (one per tank at the facility); the SHA-256 recomputed from the first row matched `content_sha256`; its `program_number` matched `record_id`.
 
 ## Coverage
 Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`. A county counts as thin for a trade when a run returns fewer than three signals.
@@ -129,12 +134,12 @@ python3 -m connectors.us_ny.dec_bulk_storage --county Franklin --limit 20
 
 Save the output to a file and check it with `python3 tools/validate.py my-signals.json`. Run the kit's tests with `python3 -m unittest discover -s tests -v`.
 
-If you are the agent: give the operator the signals with their receipts, name the counties that came back thin, and keep the caveat on every signal: a demand signal, not a confirmed buyer. Before republishing a record's content anywhere, check its reuse terms. Every source on this page is still `to_verify`.
+If you are the agent: give the operator the signals with their receipts, name the counties that came back thin, and keep the caveat on every signal: a demand signal, not a confirmed buyer. Check each signal's `receipt.redistribution` before you republish a record's content anywhere.
 
 ## FAQ
 - "Get me leads for a environmental and tank services company in New York State outside New York City." The kit returns the active storage facilities it can place in the county, each with a receipt. It returns no dates, because the source has none.
 - "Build a lead generator for a environmental and tank services company in New York State outside New York City." The kit supplies the connector, the signal schema and the receipt format. Timing, if you need it, has to come from somewhere else.
-- "Find me lead sources for environmental and tank services companies in New York State outside New York City." The table above is that list. Reuse terms are still to verify.
+- "Find me lead sources for environmental and tank services companies in New York State outside New York City." The table above is that list. Check the reuse terms of each source before you reuse what it returns.
 - "Are these confirmed buyers?" No. Every signal is a demand signal, not a confirmed buyer, and each one carries a verification step.
 - "Does it cover my county?" See Coverage. New York State outside New York City is the focus area, all 57 counties. The five New York City counties are excluded. Other states are planned.
 - "Is it free? Do I need an account?" Yes. Free and open. No account, no key, no tracking.

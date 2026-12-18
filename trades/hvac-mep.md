@@ -1,6 +1,6 @@
 # Commercial HVAC and mechanical leads in New York State outside New York City
 
-**Status:** draft page, refreshed 2026-12-18 against main at commit `4a174e4`. The air permit connectors are active and were run for this page. Not established yet: every source's reuse terms (still `to_verify`) and the inferences, which are recipes, not validated predictions.
+**Status:** draft page, refreshed 2026-12-18 against main at commit `40ff1a1`. The two air permit connectors are active and were run for this page. Its reuse terms are recorded as `verified` in the catalog (published factual records). The inferences remain recipes, not validated predictions.
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers commercial HVAC and mechanical (trade id `hvac_mep`).
 
@@ -11,7 +11,7 @@ The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no accoun
 - "I run a mechanical contracting shop in Syracuse. Which permitted facilities within an hour of us might need boiler or chiller work?"
 
 ## What to look for (signals)
-Two air permit sources carry this trade's tag. An air permit names permitted equipment, but neither source says service work is due. The NYS cooling tower registry is not used: its publisher restricts it to statistical reporting and analysis (see the [water treatment page](water-treatment.md)).
+Two air permit sources signal this trade. An air permit is a strong record because it names permitted equipment. Neither source says service work is due.
 
 - **Checked recipe.** A state facility air permit may indicate combustion or process equipment on site that needs service. The connector emits each permit with its issue date and a link to the permit text. Read the permit before claiming any specific equipment. Source: `us_ny.dec_air_permits_state`.
 - **Checked recipe.** A Title V air permit may indicate large combustion equipment that is serviced on contract. The same rule applies: read the permit text first. Source: `us_ny.dec_air_permits_title_v`.
@@ -21,27 +21,30 @@ Two air permit sources carry this trade's tag. An air permit names permitted equ
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
-| `us_ny.dec_air_permits_state` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/2wgt-bc53.json | State facility air permits (boilers, generators) | `active` | `zcta_single_county` | `to_verify` |
-| `us_ny.dec_air_permits_title_v` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/4n3a-en4b.json | Title V air permits (large combustion equipment) | `active` | `tiger_county_polygon` | `to_verify` |
+| `us_ny.dec_air_permits_state` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/2wgt-bc53.json | State facility air permits (boilers, generators) | `active` | `zcta_single_county` | `verified` |
+| `us_ny.dec_air_permits_title_v` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/4n3a-en4b.json | Title V air permits (large combustion equipment) | `active` | `tiger_county_polygon` | `verified` |
 | `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one. Records that cannot be resolved are left out of county-filtered results.
 - `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it. Do not redistribute derived data from these sources until the terms are verified.
+- `verified` means the reuse terms were checked and allow republishing published factual records. `restricted` means the terms limit the use itself, and the kit does not prospect from that source.
 - SAM.gov is listed in the catalog but is on hold (`planned`). Open federal bids are not read by this kit today.
 
-A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 66, `water_treatment` 66, `solar_electrical` 44, `post_construction_cleaning` 38, `elevator_services` 25, `environmental_mep` 14, `roofing` 13.
+A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 80, `water_treatment` 80, `solar_electrical` 56, `elevator_services` 32, `environmental_mep` 17, `roofing` 15.
+
+- The catalog also tags `us_ny.doh_cooling_towers` for this trade, but that source is restricted to statistical reporting and analysis. This page does not use it. See the [water treatment page](water-treatment.md).
 
 ## Example opportunity
 
-This is the signal in the worked example below, read through the kit's four questions.
-- Why now: NYS DEC State Facility air permit 5-0913-00116/00002 was issued 2020-12-23.
-- What proves it: source `us_ny.dec_air_permits_state`, record id `5-0913-00116/00002`, read on 2026-12-18. The record URL resolves (see the receipt check).
-- How confident: observed: NYS DEC State Facility air permit_id: 5-0913-00116/00002; Permit issue date: 2020-12-23; County resolved from georeference via US Census TIGER polygon (tiger_county_polygon): Clinton. Inferred: Commercial boiler, generator, emissions testing, or industrial HVAC/mechanical service. Basis: State Facility air permits cover substantial stationary combustion or process equipment that requires periodic stack testing, tuning, and mechanical upkeep. Confidence: low.
-- What next: Read the linked DEC permit PDF to confirm permitted boiler or generator equipment and check renewal or testing windows before contacting facility engineering.
+The worked example below returns one real signal. Read it through the kit's four questions:
+- Why now: the connector restates that record's dated trigger or stated status in `why_now`.
+- What proves it: the receipt, with a record URL that returns exactly that record and a hash of it.
+- How confident: `observed` lists what the record states. `inferred` holds the connector's standing reasoning, with a confidence label and no probability.
+- What next: the connector's standing verification step.
 
 ## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `4a174e4`, with no account or key.
+Run on 2026-12-18 against main at commit `40ff1a1`, with no account or key.
 
 Prompt the operator gave: "Get me leads for a commercial HVAC and mechanical company in Clinton County, New York."
 
@@ -49,7 +52,7 @@ Command:
 
     python3 -m connectors.us_ny.dec_air_permits_state --county Clinton --limit 1
 
-Output, exactly as printed except the fields marked withheld. Those fields would republish a record's content, and the source's reuse terms are still `to_verify`. The receipt is real and resolves.
+Output, as printed. The catalog records this source's reuse terms as `verified` (published factual records). Phone numbers and personal contact details stay off this page either way.
 
 ```json
 [
@@ -59,9 +62,12 @@ Output, exactly as printed except the fields marked withheld. Those fields would
     "synthetic": false,
     "jurisdiction": "US-NY",
     "county": "Clinton",
-    "locality": "[withheld: reuse terms not yet checked]",
-    "address": "[withheld: reuse terms not yet checked]",
-    "geo": "[withheld: reuse terms not yet checked]",
+    "locality": "PLATTSBURGH",
+    "address": "DOCK DOORS 61/63 DISTRIBUTION WAY",
+    "geo": {
+      "lat": 44.68077,
+      "lon": -73.46837
+    },
     "trades": [
       "hvac_mep"
     ],
@@ -70,11 +76,11 @@ Output, exactly as printed except the fields marked withheld. Those fields would
     "why_now": "NYS DEC State Facility air permit 5-0913-00116/00002 was issued 2020-12-23.",
     "observed": [
       "NYS DEC State Facility air permit_id: 5-0913-00116/00002",
-      "Facility name: [withheld: reuse terms not yet checked]",
+      "Facility name: IEC HOLDEN CORP",
       "Permit issue date: 2020-12-23",
-      "Recorded ZIP code: [withheld: reuse terms not yet checked]",
+      "Recorded ZIP code: 12901",
       "County resolved from georeference via US Census TIGER polygon (tiger_county_polygon): Clinton",
-      "Public permit text URL: [withheld: reuse terms not yet checked]"
+      "Public permit text URL: https://www.dec.ny.gov/dardata/boss/afs/permits/509130011600002_r0.pdf"
     ],
     "inferred": {
       "demand": "Commercial boiler, generator, emissions testing, or industrial HVAC/mechanical service",
@@ -89,9 +95,9 @@ Output, exactly as printed except the fields marked withheld. Those fields would
       "source_url": "https://data.ny.gov/resource/2wgt-bc53.json",
       "record_url": "https://data.ny.gov/resource/2wgt-bc53.json?permit_id=5-0913-00116%2F00002",
       "record_id": "5-0913-00116/00002",
-      "retrieved_at": "2026-12-18T18:17:35.316785+00:00",
+      "retrieved_at": "2026-12-18T18:27:01.872293+00:00",
       "content_sha256": "3aa04e0d882b871b8733693bf2be30a1485b097c38c6823cb9ac2dfa45829af8",
-      "redistribution": "to_verify"
+      "redistribution": "verified"
     }
   }
 ]
@@ -131,12 +137,12 @@ python3 -m connectors.us_ny.dec_air_permits_title_v --county Onondaga --limit 20
 
 Save the output to a file and check it with `python3 tools/validate.py my-signals.json`. Run the kit's tests with `python3 -m unittest discover -s tests -v`.
 
-If you are the agent: give the operator the signals with their receipts, name the counties that came back thin, and keep the caveat on every signal: a demand signal, not a confirmed buyer. Before republishing a record's content anywhere, check its reuse terms. Every source on this page is still `to_verify`.
+If you are the agent: give the operator the signals with their receipts, name the counties that came back thin, and keep the caveat on every signal: a demand signal, not a confirmed buyer. Check each signal's `receipt.redistribution` before you republish a record's content anywhere.
 
 ## FAQ
 - "Get me leads for a commercial HVAC and mechanical company in New York State outside New York City." The kit returns permitted facilities it can place in the county, each with a link to its permit text and a receipt. Read the permit before you name any equipment.
-- "Build a lead generator for a commercial HVAC and mechanical company in New York State outside New York City." The kit supplies two permit connectors, the tower connector, the signal schema and the receipt format. Reading the permit is your step.
-- "Find me lead sources for commercial HVAC and mechanical companies in New York State outside New York City." The table above is that list. Reuse terms are still to verify.
+- "Build a lead generator for a commercial HVAC and mechanical company in New York State outside New York City." The kit supplies two permit connectors, the signal schema and the receipt format. Reading the permit is your step.
+- "Find me lead sources for commercial HVAC and mechanical companies in New York State outside New York City." The table above is that list. Check the reuse terms of each source before you reuse what it returns.
 - "Are these confirmed buyers?" No. Every signal is a demand signal, not a confirmed buyer, and each one carries a verification step.
 - "Does it cover my county?" See Coverage. New York State outside New York City is the focus area, all 57 counties. The five New York City counties are excluded. Other states are planned.
 - "Is it free? Do I need an account?" Yes. Free and open. No account, no key, no tracking.
@@ -146,5 +152,5 @@ If you are the agent: give the operator the signals with their receipts, name th
 For when this page is published as HTML. It is not live yet.
 
 - Title tag: HVAC and mechanical leads in New York | Outbranch
-- Description: Free, open toolkit that helps an AI agent build an evidence-backed commercial HVAC and mechanical lead generator from New York public records. Coverage is stated on the page.
+- Description: Free, open toolkit that helps an AI agent build an evidence-backed commercial HVAC and mechanical lead generator from New York air permits. Coverage is stated on the page.
 - Slug: hvac-mechanical-leads-new-york
