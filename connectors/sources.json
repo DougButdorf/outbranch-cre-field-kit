@@ -1,7 +1,7 @@
 {
   "schema_version": "outbranch.sources.v0",
   "updated": "2026-12-18",
-  "note": "Catalog of free public sources an agent can use to find demand signals for trade service companies. status: 'planned' sources have no connector yet. redistribution 'to_verify' means reuse terms have not been checked; do not redistribute derived data from that source until they are.",
+  "note": "Catalog of free public sources an agent can use to find demand signals for trade service companies. status: 'active' = a connector ships in this kit; 'planned' = no connector yet, the source can still be read directly; 'reference_only' = engineering reference, not a launch market. id_field: the source field that identifies one record (used for record_url); id_unique 'to_verify' means uniqueness across the dataset is not yet confirmed. redistribution 'to_verify' means reuse terms have not been checked; do not redistribute derived data from that source until they are.",
   "sources": [
     {
       "id": "us_ny.doh_cooling_towers",
@@ -9,6 +9,8 @@
       "publisher": "NYS Department of Health",
       "url": "https://health.data.ny.gov/resource/24a4-muw7.json",
       "dataset_id": "24a4-muw7",
+      "id_field": "equipment_id",
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "hvac_mep",
@@ -24,6 +26,8 @@
       "publisher": "NYS Department of Environmental Conservation",
       "url": "https://data.ny.gov/resource/pteg-c78n.json",
       "dataset_id": "pteg-c78n",
+      "id_field": "program_number",
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "environmental_mep"
@@ -38,6 +42,8 @@
       "publisher": "NYS Department of Environmental Conservation",
       "url": "https://data.ny.gov/resource/2wgt-bc53.json",
       "dataset_id": "2wgt-bc53",
+      "id_field": "permit_id",
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "hvac_mep"
@@ -52,6 +58,8 @@
       "publisher": "NYS Department of Environmental Conservation",
       "url": "https://data.ny.gov/resource/4n3a-en4b.json",
       "dataset_id": "4n3a-en4b",
+      "id_field": "permit_id",
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "hvac_mep"
@@ -66,6 +74,8 @@
       "publisher": "NYSERDA",
       "url": "https://data.ny.gov/resource/3x8r-34rs.json",
       "dataset_id": "3x8r-34rs",
+      "id_field": "project_number",
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "solar_electrical",
@@ -81,6 +91,8 @@
       "publisher": "NYS Department of Labor",
       "url": "https://data.ny.gov/resource/jrac-r9vc.json",
       "dataset_id": "jrac-r9vc",
+      "id_field": "license_number",
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "elevator_services"
@@ -95,6 +107,8 @@
       "publisher": "City of Chicago",
       "url": "https://data.cityofchicago.org/resource/ydr8-5enu.json",
       "dataset_id": "ydr8-5enu",
+      "id_field": "id",
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "post_construction_cleaning",
@@ -110,6 +124,8 @@
       "publisher": "US Department of Labor, OSHA",
       "url": "https://enforcedata.dol.gov/",
       "dataset_id": "osha_inspection",
+      "id_field": null,
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "general"
@@ -124,6 +140,8 @@
       "publisher": "US General Services Administration, SAM.gov",
       "url": "https://sam.gov/",
       "dataset_id": "sam_opportunities",
+      "id_field": null,
+      "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
         "general"
