@@ -45,7 +45,7 @@
       "status": "active",
       "redistribution": "verified",
       "county_resolution": "source_county_field",
-      "notes": "Uses upstream county column directly; NYC boroughs and rows without a resolved county are excluded by default. Upstream pteg-c78n has one row per tank; the connector deduplicates to one signal per program_type:program_number and omits capacity: rows are per tank and material, so neither one row nor a sum is a reliable facility capacity. Capacity returns only once distinct active tanks and their capacities can be verified.",
+      "notes": "Uses upstream county column directly; NYC boroughs and rows without a resolved county are excluded by default. Upstream pteg-c78n has multiple tank/material rows per program_number (and reuses some program_numbers across program_types); record_id matches program_number; signal_id is us_ny.dec_bulk_storage:<program_type>:<program_number> so programs that share a number stay distinct; record_url filters on program_number and program_type and returns that program's tank rows; content_sha256 hashes the first matching active row. Capacity is omitted because rows are per tank and material, so neither one row nor a sum is a reliable facility capacity; capacity returns only once distinct active tanks and their capacities can be verified.",
       "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
       "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
     },
@@ -179,7 +179,6 @@
         "roofing",
         "solar_electrical",
         "elevator_services",
-        "post_construction_cleaning",
         "environmental_mep",
         "general"
       ],
@@ -204,7 +203,6 @@
         "roofing",
         "solar_electrical",
         "elevator_services",
-        "post_construction_cleaning",
         "environmental_mep",
         "general"
       ],

@@ -1,23 +1,23 @@
-"""New York State (focus: 57 counties outside NYC) public-source connectors."""
+"""New York State (focus: 57 counties outside NYC) public-source connectors.
+
+Submodules are loaded lazily via PEP 562 ``__getattr__`` so running
+``python3 -m connectors.us_ny.<module>`` never triggers a ``runpy``
+``RuntimeWarning`` from pre-importing the target module in ``sys.modules``.
+"""
 
 from __future__ import annotations
 
-from . import (
-    dec_air_permits_state,
-    dec_air_permits_title_v,
-    dec_bulk_storage,
-    doh_cooling_towers,
-    dol_elevator_contractors,
-    nyserda_solar,
-)
+import importlib
+from types import ModuleType
+from typing import Any
 
-CONNECTORS = {
-    doh_cooling_towers.SOURCE_ID: doh_cooling_towers,
-    dec_bulk_storage.SOURCE_ID: dec_bulk_storage,
-    dec_air_permits_state.SOURCE_ID: dec_air_permits_state,
-    dec_air_permits_title_v.SOURCE_ID: dec_air_permits_title_v,
-    nyserda_solar.SOURCE_ID: nyserda_solar,
-    dol_elevator_contractors.SOURCE_ID: dol_elevator_contractors,
+_MODULES = {
+    "dec_air_permits_state": "us_ny.dec_air_permits_state",
+    "dec_air_permits_title_v": "us_ny.dec_air_permits_title_v",
+    "dec_bulk_storage": "us_ny.dec_bulk_storage",
+    "doh_cooling_towers": "us_ny.doh_cooling_towers",
+    "dol_elevator_contractors": "us_ny.dol_elevator_contractors",
+    "nyserda_solar": "us_ny.nyserda_solar",
 }
 
 __all__ = [
@@ -29,3 +29,15 @@ __all__ = [
     "dol_elevator_contractors",
     "nyserda_solar",
 ]
+
+
+def _load(name: str) -> ModuleType:
+    return importlib.import_module(f"{__name__}.{name}")
+
+
+def __getattr__(name: str) -> Any:
+    if name == "CONNECTORS":
+        return {sid: _load(mod_name) for mod_name, sid in _MODULES.items()}
+    if name in _MODULES:
+        return _load(name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
