@@ -1,6 +1,6 @@
 # Post-construction cleaning leads in New York State outside New York City
 
-**Status:** draft page, refreshed 2026-12-18 against main at commit `4a174e4`. This trade has no source in the launch market. The catalog lists one permit dataset, for Chicago, as an engineering reference only. It is the unsupported control case for the blind-run test set.
+**Status:** draft page, refreshed 2026-12-18 against main at commit `40ff1a1`. This trade has no source in the launch market. The catalog lists one permit dataset, for Chicago, as an engineering reference only. It is the unsupported control case for the blind-run test set.
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers post-construction cleaning (trade id `post_construction_cleaning`).
 
@@ -15,20 +15,20 @@ The catalog has no New York building-permit source, so the usual trigger for thi
 
 - **Rule.** Permit age alone does not establish that construction is complete. A completion date, or the general contractor's schedule, is needed before a permit becomes a cleaning prospect. Source: `us_il.chicago_building_permits`.
 - **Unchecked recipe.** An issued permit for renovation or new construction may indicate cleaning work once the job reaches completion. This cannot be checked until a New York permit source exists. Source: `us_il.chicago_building_permits`.
-- **Checked recipe, read with care.** A federal janitorial contract at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. The catalog maps janitorial contracts to this trade; read the award description, because janitorial work is not post-construction cleaning. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
+- **Rule.** The federal source maps no industry code to this trade. Janitorial contracts are filed under `general`, because janitorial work is not post-construction cleaning. Source: `us_federal.usaspending_awards`.
 
 ## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
 | `us_il.chicago_building_permits` | City of Chicago | https://data.cityofchicago.org/resource/ydr8-5enu.json | Issued building permits with work descriptions | `reference_only` | `not applicable` | `to_verify` |
-| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one. Records that cannot be resolved are left out of county-filtered results.
 - `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it. Do not redistribute derived data from these sources until the terms are verified.
+- `verified` means the reuse terms were checked and allow republishing published factual records. `restricted` means the terms limit the use itself, and the kit does not prospect from that source.
 - SAM.gov is listed in the catalog but is on hold (`planned`). Open federal bids are not read by this kit today.
 
-A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 66, `water_treatment` 66, `solar_electrical` 44, `post_construction_cleaning` 38, `elevator_services` 25, `environmental_mep` 14, `roofing` 13.
+No federal source is tagged for this trade. A run of 200 federal awards for Onondaga County on 2026-12-18 returned nothing for it.
 
 ## Example opportunity
 
@@ -49,7 +49,7 @@ Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`.
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.
 - Other states: planned. The connector interface is the same everywhere, but no other state has connectors yet.
 - No New York source covers this trade. Every county in the focus area returns nothing, and that is the correct answer.
-- The federal awards source is the only active source tagged for this trade. It finds contracts, not construction projects.
+- No active source is tagged for this trade. Every county returns nothing, and that is the correct answer.
 
 ## Limits and what this is not
 - Output is a demand signal, not a confirmed buyer.
@@ -72,12 +72,12 @@ python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga
 
 Save the output to a file and check it with `python3 tools/validate.py my-signals.json`. Run the kit's tests with `python3 -m unittest discover -s tests -v`.
 
-If you are the agent: give the operator the signals with their receipts, name the counties that came back thin, and keep the caveat on every signal: a demand signal, not a confirmed buyer. Before republishing a record's content anywhere, check its reuse terms. Every source on this page is still `to_verify`.
+If you are the agent: give the operator the signals with their receipts, name the counties that came back thin, and keep the caveat on every signal: a demand signal, not a confirmed buyer. Check each signal's `receipt.redistribution` before you republish a record's content anywhere.
 
 ## FAQ
 - "Get me leads for a post-construction cleaning company in New York State outside New York City." Not in New York. The kit has no New York permit source and no connector for this trade. Say so plainly; that is the right answer.
 - "Build a lead generator for a post-construction cleaning company in New York State outside New York City." The kit supplies the signal schema and the receipt format. For this trade it has no source in the market yet.
-- "Find me lead sources for post-construction cleaning companies in New York State outside New York City." The table above is that list. Reuse terms are still to verify.
+- "Find me lead sources for post-construction cleaning companies in New York State outside New York City." The table above is that list. Check the reuse terms of each source before you reuse what it returns.
 - "Are these confirmed buyers?" No. Every signal is a demand signal, not a confirmed buyer, and each one carries a verification step.
 - "Does it cover my county?" See Coverage. New York State outside New York City is the focus area, all 57 counties. The five New York City counties are excluded. Other states are planned.
 - "Is it free? Do I need an account?" Yes. Free and open. No account, no key, no tracking.

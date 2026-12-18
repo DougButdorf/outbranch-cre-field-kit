@@ -1,6 +1,6 @@
 # Commercial solar and electrical leads in New York State outside New York City
 
-**Status:** draft page, refreshed 2026-12-18 against main at commit `4a174e4`. The solar connector is active and was run for this page. Not established yet: the source's reuse terms (still `to_verify`) and the inference itself, which is a recipe, not a validated prediction.
+**Status:** draft page, refreshed 2026-12-18 against main at commit `40ff1a1`. The solar connector is active and was run for this page. Its reuse terms are recorded as `verified` in the catalog (published factual records). The inference remains a recipe, not a validated prediction.
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers commercial solar and electrical (trade id `solar_electrical`).
 
@@ -22,26 +22,69 @@ One source signals this trade: the state's record of non-residential solar insta
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
-| `us_ny.nyserda_solar` | NYSERDA | https://data.ny.gov/resource/3x8r-34rs.json | Non-residential solar installs with install date and size | `active` | `source_county_field` | `to_verify` |
+| `us_ny.nyserda_solar` | NYSERDA | https://data.ny.gov/resource/3x8r-34rs.json | Non-residential solar installs with install date and size | `active` | `source_county_field` | `verified` |
 | `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one. Records that cannot be resolved are left out of county-filtered results.
 - `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it. Do not redistribute derived data from these sources until the terms are verified.
+- `verified` means the reuse terms were checked and allow republishing published factual records. `restricted` means the terms limit the use itself, and the kit does not prospect from that source.
 - SAM.gov is listed in the catalog but is on hold (`planned`). Open federal bids are not read by this kit today.
 
-A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 66, `water_treatment` 66, `solar_electrical` 44, `post_construction_cleaning` 38, `elevator_services` 25, `environmental_mep` 14, `roofing` 13.
+A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 80, `water_treatment` 80, `solar_electrical` 56, `elevator_services` 32, `environmental_mep` 17, `roofing` 15.
 
 ## Example opportunity
 
-This is the signal in the worked example below, read through the kit's four questions.
-- Why now: NYSERDA records a 303.1 kW DC Non-Residential solar installation (31291-1) completed on 2014-01-01.
-- What proves it: source `us_ny.nyserda_solar`, record id `31291-1`, read on 2026-12-18. The record URL resolves (see the receipt check).
-- How confident: observed: NYSERDA solar project_number: 31291-1; Sector: Non-Residential; Project status: Complete; Total nameplate capacity: 303.1 kW DC; Install date: 2014-01-01; Inverter equipment: Advanced Energy Industries AE 260TX-480-LV (x0); PV module equipment: Hanwha Solarone (Qidong) HSL72P6-PA-0-290T. Inferred: Commercial solar O&M, inverter replacement, electrical servicing, or roof work around the array. Basis: Commercial solar arrays require recurring electrical O&M and inverter replacement over a 10-to-15-year lifecycle, and rooftop work under arrays requires solar-roofer coordination. Confidence: low.
-- What next: Confirm the site owner and whether the installer of record still holds an active O&M contract or if inverter and roof maintenance are open.
+The worked example below returns one real signal. Read it through the kit's four questions:
+- Why now: the connector restates that record's dated trigger or stated status in `why_now`.
+- What proves it: the receipt, with a record URL that returns exactly that record and a hash of it.
+- How confident: `observed` lists what the record states. `inferred` holds the connector's standing reasoning, with a confidence label and no probability.
+- What next: the connector's standing verification step.
+
+A synthetic illustration from the repo, from `examples/signals.example.json` and flagged `synthetic: true`. It describes no real site:
+
+```json
+{
+  "schema_version": "outbranch.trade_signal.v0",
+  "signal_id": "us_ny.nyserda_solar:SYN-0002",
+  "synthetic": true,
+  "jurisdiction": "US-NY",
+  "county": "Clinton",
+  "locality": "Example City",
+  "address": "100 Example St",
+  "geo": null,
+  "trades": [
+    "solar_electrical"
+  ],
+  "signal_type": "solar_installed",
+  "event_date": "2016-06-15",
+  "why_now": "Synthetic: a non-residential solar array with an installation date of 2016-06-15 is about ten years old.",
+  "observed": [
+    "Non-residential solar project, 250 kW DC (synthetic)",
+    "date_install 2016-06-15 (synthetic)"
+  ],
+  "inferred": {
+    "demand": "Inverter service or replacement",
+    "basis": "A hypothesis: inverters often need service or replacement around 10 to 15 years after installation. Uses the installation date, never the application date. Size alone does not show whether maintenance is outsourced.",
+    "confidence": "low"
+  },
+  "next_step": "Check whether an O&M contract is in place and who the installer of record is.",
+  "caveat": "demand signal, not a confirmed buyer",
+  "media": [],
+  "receipt": {
+    "source_id": "us_ny.nyserda_solar",
+    "source_url": "https://data.ny.gov/resource/3x8r-34rs.json",
+    "record_url": null,
+    "record_id": "SYN-0002",
+    "retrieved_at": "2026-12-18T00:00:00+00:00",
+    "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "redistribution": "verified"
+  }
+}
+```
 
 ## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `4a174e4`, with no account or key.
+Run on 2026-12-18 against main at commit `40ff1a1`, with no account or key.
 
 Prompt the operator gave: "Get me leads for a commercial solar O&M and electrical company in Onondaga County, New York."
 
@@ -49,7 +92,7 @@ Command:
 
     python3 -m connectors.us_ny.nyserda_solar --county Onondaga --limit 1
 
-Output, exactly as printed except the fields marked withheld. Those fields would republish a record's content, and the source's reuse terms are still `to_verify`. The receipt is real and resolves.
+Output, as printed. The catalog records this source's reuse terms as `verified` (published factual records). Phone numbers and personal contact details stay off this page either way.
 
 ```json
 [
@@ -59,9 +102,12 @@ Output, exactly as printed except the fields marked withheld. Those fields would
     "synthetic": false,
     "jurisdiction": "US-NY",
     "county": "Onondaga",
-    "locality": "[withheld: reuse terms not yet checked]",
+    "locality": "Skaneateles",
     "address": null,
-    "geo": "[withheld: reuse terms not yet checked]",
+    "geo": {
+      "lat": 42.83401321,
+      "lon": -76.28949824
+    },
     "trades": [
       "solar_electrical",
       "roofing"
@@ -77,8 +123,8 @@ Output, exactly as printed except the fields marked withheld. Those fields would
       "Install date: 2014-01-01",
       "Inverter equipment: Advanced Energy Industries AE 260TX-480-LV (x0)",
       "PV module equipment: Hanwha Solarone (Qidong) HSL72P6-PA-0-290T",
-      "Recorded installer/contractor: [withheld: reuse terms not yet checked]",
-      "Recorded ZIP code: [withheld: reuse terms not yet checked]"
+      "Recorded installer/contractor: RER Energy Group LLC",
+      "Recorded ZIP code: 13152"
     ],
     "inferred": {
       "demand": "Commercial solar O&M, inverter replacement, electrical servicing, or roof work around the array",
@@ -93,9 +139,9 @@ Output, exactly as printed except the fields marked withheld. Those fields would
       "source_url": "https://data.ny.gov/resource/3x8r-34rs.json",
       "record_url": "https://data.ny.gov/resource/3x8r-34rs.json?project_number=31291-1",
       "record_id": "31291-1",
-      "retrieved_at": "2026-12-18T18:17:37.887374+00:00",
+      "retrieved_at": "2026-12-18T18:27:03.380894+00:00",
       "content_sha256": "a8c9637ea791b8c1fafe97ee64ca8bc8e1e2ce439f64357504983bd7cd0b4ab0",
-      "redistribution": "to_verify"
+      "redistribution": "verified"
     }
   }
 ]
@@ -133,12 +179,12 @@ python3 -m connectors.us_ny.nyserda_solar --county Clinton --limit 20
 
 Save the output to a file and check it with `python3 tools/validate.py my-signals.json`. Run the kit's tests with `python3 -m unittest discover -s tests -v`.
 
-If you are the agent: give the operator the signals with their receipts, name the counties that came back thin, and keep the caveat on every signal: a demand signal, not a confirmed buyer. Before republishing a record's content anywhere, check its reuse terms. Every source on this page is still `to_verify`.
+If you are the agent: give the operator the signals with their receipts, name the counties that came back thin, and keep the caveat on every signal: a demand signal, not a confirmed buyer. Check each signal's `receipt.redistribution` before you republish a record's content anywhere.
 
 ## FAQ
 - "Get me leads for a commercial solar and electrical company in New York State outside New York City." The kit returns the non-residential arrays it can place in the county, with installation dates and receipts. Filter on age yourself, and call the result a hypothesis.
 - "Build a lead generator for a commercial solar and electrical company in New York State outside New York City." The kit supplies the connector, the signal schema and the receipt format. The age screen is a few lines on top.
-- "Find me lead sources for commercial solar and electrical companies in New York State outside New York City." The table above is that list. Reuse terms are still to verify.
+- "Find me lead sources for commercial solar and electrical companies in New York State outside New York City." The table above is that list. Check the reuse terms of each source before you reuse what it returns.
 - "Are these confirmed buyers?" No. Every signal is a demand signal, not a confirmed buyer, and each one carries a verification step.
 - "Does it cover my county?" See Coverage. New York State outside New York City is the focus area, all 57 counties. The five New York City counties are excluded. Other states are planned.
 - "Is it free? Do I need an account?" Yes. Free and open. No account, no key, no tracking.
