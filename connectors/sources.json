@@ -38,7 +38,7 @@
       "status": "active",
       "redistribution": "to_verify",
       "county_resolution": "source_county_field",
-      "notes": "Uses upstream county column directly; NYC boroughs and rows without a resolved county are excluded by default. Upstream pteg-c78n has one row per tank; the connector deduplicates to one signal per program_type:program_number and labels the first row's capacity as single-row tank capacity (never facility-wide)."
+      "notes": "Uses upstream county column directly; NYC boroughs and rows without a resolved county are excluded by default. Upstream pteg-c78n has one row per tank; the connector deduplicates to one signal per program_type:program_number and omits capacity: rows are per tank and material, so neither one row nor a sum is a reliable facility capacity. Capacity returns only once distinct active tanks and their capacities can be verified."
     },
     {
       "id": "us_ny.dec_air_permits_state",

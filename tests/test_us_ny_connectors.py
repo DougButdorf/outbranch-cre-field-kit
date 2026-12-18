@@ -326,14 +326,12 @@ class UsNyConnectorsTest(unittest.TestCase):
         self.assertEqual(sig["county"], "Onondaga")
         self.assertEqual(sig["geo"], {"lat": 43.05, "lon": -76.15})
         self.assertIsNone(sig["event_date"])
+        self.assertFalse(any("capacity" in o.lower() or "gallons" in o.lower() for o in sig["observed"]))
         self.assertNotIn("$select", seen_params[0])
         self.assertIn("site_status_name='Active'", seen_params[0]["$where"])
         self.assertEqual(
             sig["receipt"]["record_url"],
             "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000001",
-        )
-        self.assertTrue(
-            any("not facility-wide total" in line for line in sig["observed"])
         )
         self.assertTrue(
             any("one row per tank" in line for line in sig["observed"])
