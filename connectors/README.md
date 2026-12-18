@@ -12,3 +12,13 @@ Each connector module:
 * is dry-run by default (prints JSON to stdout, writes no files) and has offline tests with recorded synthetic fixtures under `tests/`.
 
 Rules: no credentials, no paid APIs, no bulk redistribution of source data. Publish derived data from a source only after its `redistribution` is `verified`. Collection, inference, lead generation and publication are separate permissions.
+
+## County resolution (every state pack)
+
+ZIP codes cross county lines, so use the strongest evidence a source offers, in this order:
+
+1. A county name or county FIPS code published by the source itself.
+2. Coordinates from the source, placed inside a county boundary (US Census TIGER, public domain).
+3. A ZIP only when its Census ZCTA lies entirely within one county. ZCTAs approximate USPS ZIP codes but are not the same thing, so label these matches `zcta_single_county`, never as a verified facility location.
+
+If none of these resolves a county, leave `county` null. Unresolved records are left out of county-filtered results and out of any result that promises an exclusion (for example New York City). Never guess. Record each connector's method in its `sources.json` entry (`county_resolution`).
