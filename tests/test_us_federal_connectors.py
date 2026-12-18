@@ -315,9 +315,10 @@ class UsFederalConnectorsTest(unittest.TestCase):
         out1, err1 = io.StringIO(), io.StringIO()
         with redirect_stdout(out1), redirect_stderr(err1):
             code1 = sam_opportunities.main(["--state", "NY", "--county", "Onondaga", "--limit", "0"])
-        self.assertEqual(code1, 0)
-        self.assertEqual(json.loads(out1.getvalue()), [])
-        self.assertIn("zcta_single_county", err1.getvalue())
+        # SAM.gov is held as planned, so its CLI fails closed (only active sources run).
+        self.assertEqual(code1, 3)
+        self.assertEqual(out1.getvalue().strip(), "")
+        self.assertIn("not marked active", err1.getvalue())
 
         out2, err2 = io.StringIO(), io.StringIO()
         with redirect_stdout(out2), redirect_stderr(err2):

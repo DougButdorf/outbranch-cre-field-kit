@@ -122,6 +122,36 @@ class UsNyConnectorsTest(unittest.TestCase):
         self.assertEqual(proc.stdout.strip(), "")
         self.assertIn("restricted", proc.stderr)
 
+    def test_unreadable_catalog_fails_closed(self):
+        """Lando, 2026-12-18: an unreadable catalog must not look like an empty one."""
+        from connectors import _common
+        saved_path, saved_cache = _common._CATALOG_PATH, _common._CATALOG_CACHE
+        try:
+            _common._CATALOG_PATH = ROOT / "connectors" / "does-not-exist.json"
+            _common._CATALOG_CACHE = None
+            kwargs = dict(source_id="us_ny.nyserda_solar", record_id="X", jurisdiction="US-NY",
+                          trades=["solar_electrical"], signal_type="solar_installed", event_date=None,
+                          why_now="w", observed=["o"], demand="d", basis="b", confidence="low",
+                          next_step="n", receipt={"source_id": "us_ny.nyserda_solar"})
+            with self.assertRaises((_common.CatalogUnavailableError, _common.RestrictedSourceError)):
+                _common.build_signal(**kwargs)
+            with self.assertRaises(_common.CatalogUnavailableError):
+                _common.build_receipt(source_id="us_ny.nyserda_solar", source_url="u", record_id="X",
+                                      raw_row={}, retrieved_at=FIXED_TS)
+            self.assertTrue(_common.is_restricted("us_ny.nyserda_solar"))
+        finally:
+            _common._CATALOG_PATH, _common._CATALOG_CACHE = saved_path, saved_cache
+
+    def test_only_active_sources_emit_real_signals(self):
+        from connectors import _common
+        for sid, status in (("us_il.chicago_building_permits", "reference_only"),
+                            ("us_federal.sam_opportunities", "planned"),
+                            ("us_federal.osha_inspections", "planned")):
+            self.assertEqual(_common.catalog_entry(sid)["status"], status)
+            with self.assertRaises(_common.RestrictedSourceError):
+                _common.require_active(sid)
+        _common.require_active("us_ny.nyserda_solar")  # active: no error
+
     def test_receipt_redistribution_cannot_be_overridden(self):
         from connectors import _common
         import inspect
@@ -626,7 +656,7 @@ class UsNyConnectorsTest(unittest.TestCase):
         err_buf3 = io.StringIO()
         with redirect_stdout(out_buf3), redirect_stderr(err_buf3):
             code3 = _common.run_connector_cli(
-                source_id="us_ny.test_no_county",
+                source_id="us_ny.dec_air_permits_state",
                 description="test",
                 fetch_fn=lambda **k: iter(()),
                 argv=["--county", "Onondaga", "--limit", "0"],

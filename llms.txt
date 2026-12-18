@@ -1,8 +1,10 @@
 # Outbranch trade lead kit
 
-> Open, standard-library Python kit for building evidence-backed lead generators for commercial trade service companies (HVAC, water treatment, elevator, roofing, solar, environmental) from free public records. Every lead has a dated trigger, a verifiable receipt, observed facts kept apart from inferred demand, and a verification step. Focus market: New York State outside New York City (57 counties). Designed for nationwide expansion.
+> Open, standard-library Python kit for building evidence-backed lead generators for commercial trade service companies from free public records. Strongest today: commercial solar (NYSERDA installs) and HVAC (NYS DEC air permits). Also environmental (bulk storage), elevator (a licensed-contractor market map, not buyers) and federal contract incumbents (USAspending). Every lead has a trigger (dated where the source dates it), a verifiable receipt, observed facts kept apart from inferred demand, and a verification step. Focus market: New York State outside New York City (57 counties). Designed for nationwide expansion.
 
 Status: preview. License: Apache-2.0 (code and schemas). Signals are demand signals, not confirmed buyers.
+
+Not available: cooling tower water treatment leads. The NYS cooling tower registry's publisher limits it to statistical reporting and analysis, so the kit does not use it for leads (see trades/water-treatment.md).
 
 ## Start here
 - [README](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/README.md): what the kit does and where it works

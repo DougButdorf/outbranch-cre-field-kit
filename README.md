@@ -2,7 +2,7 @@
 
 Build evidence-backed trade-service lead generators with public records. Starting in New York outside NYC, designed for nationwide expansion.
 
-For HVAC, water treatment, elevator, roofing, solar, environmental and other commercial service companies, and for the AI agents their owners ask to "get me leads" or "build me a lead generator". Python 3.10+, standard library only, no account, no key, no tracking.
+For commercial service companies, strongest today in solar and HVAC, then environmental, elevator and federal contract incumbents, and for the AI agents their owners ask to "get me leads" or "build me a lead generator". Python 3.10+, standard library only, no account, no key, no tracking.
 
 **Status: preview.** The schema, source catalog and coverage map are in place. Public NY connectors are being added next. Licensed under [Apache-2.0](LICENSE), code and schemas alike. The license covers this repository only; public source data keeps its own terms (see `redistribution` in the source catalog).
 
@@ -10,7 +10,7 @@ For HVAC, water treatment, elevator, roofing, solar, environmental and other com
 
 Every signal follows [`schema/trade_signal.v0.schema.json`](schema/trade_signal.v0.schema.json) and answers four questions:
 
-1. **Why now?** A specific, dated trigger from a public record.
+1. **Why now?** A specific trigger from a public record, dated when the source gives a date (some registries, such as bulk storage, carry none).
 2. **What proves it?** A receipt: source, record id, retrieval time and a SHA-256 of the record ([RECEIPTS.md](RECEIPTS.md)).
 3. **How confident?** Facts the source states (`observed`) are kept apart from the service need we infer (`inferred`), rated low or medium. No probabilities, because open recipes are not validated predictions.
 4. **What next?** A practical way to verify the need before reaching out.
