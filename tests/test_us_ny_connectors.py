@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import subprocess
 import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -334,7 +335,7 @@ class UsNyConnectorsTest(unittest.TestCase):
             "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000001",
         )
         self.assertTrue(
-            any("one row per tank" in line for line in sig["observed"])
+            any("first matching active row" in line for line in sig["observed"])
         )
 
         # Undated dataset must return [] rather than fabricate dates when since is given.
@@ -589,6 +590,22 @@ class UsNyConnectorsTest(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             list(doh_cooling_towers.fetch(since="not-a-date", limit=1))
+
+    def test_module_cli_invocation_emits_no_runpy_runtime_warning(self):
+        for mod in (
+            "connectors.us_ny.doh_cooling_towers",
+            "connectors.us_ny.dec_bulk_storage",
+            "connectors.us_federal.usaspending_awards",
+        ):
+            proc = subprocess.run(
+                [sys.executable, "-B", "-m", mod, "--limit", "0"],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(json.loads(proc.stdout), [])
+            self.assertEqual(proc.stderr, "", f"unexpected stderr for {mod}: {proc.stderr!r}")
 
 
 if __name__ == "__main__":

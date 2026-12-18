@@ -91,9 +91,10 @@ def normalize_row(
     if zip_code:
         observed.append(f"Recorded ZIP code: {zip_code}")
     observed.append(
-        "Dataset granularity: NYS DEC pteg-c78n lists one row per tank; this signal "
-        "deduplicates by program record and hashes the first matching row. Check "
-        "record_url for all tanks at this facility."
+        "Dataset granularity: NYS DEC pteg-c78n has multiple tank/material rows per "
+        "program_number and reuses some program_numbers across program_types (e.g. PBS "
+        "vs. CBS); record_id prefixes program_type, record_url returns all rows for "
+        "program_number, and content_sha256 hashes the first matching active row."
     )
 
     receipt = build_receipt(
