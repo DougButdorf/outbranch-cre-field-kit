@@ -167,10 +167,10 @@
         "general"
       ],
       "signal": "Active federal contract opportunities by trade NAICS code",
-      "status": "active",
+      "status": "planned",
       "redistribution": "to_verify",
       "county_resolution": "zcta_single_county",
-      "notes": "Reads public SAM.gov search and single-opportunity endpoints without an API key (send Accept: application/hal+json when verifying record_url). No upstream county column; NY ZIPs use single-county Census 2020 ZCTAs (zcta_single_county, not verified facility locations). Contact PII (pointOfContact) is never emitted."
+      "notes": "HELD (Pip review, 2026-12-18): the connector in connectors/us_federal/sam_opportunities.py reads SAM.gov website endpoints (sam.gov/api/prod/...), not the documented public Get Opportunities API (api.sam.gov, free api.data.gov key). Not active until it moves to the documented API or SAM.gov's terms for these endpoints are checked. Reads public SAM.gov search and single-opportunity endpoints without an API key (send Accept: application/hal+json when verifying record_url). No upstream county column; NY ZIPs use single-county Census 2020 ZCTAs (zcta_single_county, not verified facility locations). Contact PII (pointOfContact) is never emitted."
     },
     {
       "id": "us_federal.usaspending_awards",

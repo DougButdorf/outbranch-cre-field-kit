@@ -63,9 +63,13 @@ class UsFederalConnectorsTest(unittest.TestCase):
             for sid, s in by_id.items()
             if sid.startswith("us_federal.") and s["status"] == "active"
         }
-        self.assertEqual(set(CONNECTORS.keys()), set(active_fed.keys()))
+        held = {"us_federal.sam_opportunities"}  # code present, held as planned (website endpoints)
+        self.assertEqual(set(CONNECTORS.keys()) - held, set(active_fed.keys()))
+        for sid in held:
+            self.assertEqual(by_id[sid]["status"], "planned")
+            self.assertIn("HELD", by_id[sid]["notes"])
         for sid, mod in CONNECTORS.items():
-            entry = active_fed[sid]
+            entry = by_id[sid]
             self.assertEqual(mod.SOURCE_ID, sid)
             self.assertEqual(mod.SOURCE_URL, entry["url"])
             self.assertEqual(mod.ID_FIELD, entry["id_field"])
