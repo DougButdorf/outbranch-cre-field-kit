@@ -1,0 +1,136 @@
+{
+  "schema_version": "outbranch.sources.v0",
+  "updated": "2026-12-18",
+  "note": "Catalog of free public sources an agent can use to find demand signals for trade service companies. status: 'planned' sources have no connector yet. redistribution 'to_verify' means reuse terms have not been checked; do not redistribute derived data from that source until they are.",
+  "sources": [
+    {
+      "id": "us_ny.doh_cooling_towers",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Department of Health",
+      "url": "https://health.data.ny.gov/resource/24a4-muw7.json",
+      "dataset_id": "24a4-muw7",
+      "access": "free, no account",
+      "trades": [
+        "hvac_mep",
+        "water_treatment"
+      ],
+      "signal": "Registered cooling towers, sampling and compliance status",
+      "status": "planned",
+      "redistribution": "to_verify"
+    },
+    {
+      "id": "us_ny.dec_bulk_storage",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Department of Environmental Conservation",
+      "url": "https://data.ny.gov/resource/pteg-c78n.json",
+      "dataset_id": "pteg-c78n",
+      "access": "free, no account",
+      "trades": [
+        "environmental_mep"
+      ],
+      "signal": "Active petroleum and chemical bulk storage facilities",
+      "status": "planned",
+      "redistribution": "to_verify"
+    },
+    {
+      "id": "us_ny.dec_air_permits_state",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Department of Environmental Conservation",
+      "url": "https://data.ny.gov/resource/2wgt-bc53.json",
+      "dataset_id": "2wgt-bc53",
+      "access": "free, no account",
+      "trades": [
+        "hvac_mep"
+      ],
+      "signal": "State facility air permits (boilers, generators)",
+      "status": "planned",
+      "redistribution": "to_verify"
+    },
+    {
+      "id": "us_ny.dec_air_permits_title_v",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Department of Environmental Conservation",
+      "url": "https://data.ny.gov/resource/4n3a-en4b.json",
+      "dataset_id": "4n3a-en4b",
+      "access": "free, no account",
+      "trades": [
+        "hvac_mep"
+      ],
+      "signal": "Title V air permits (large combustion equipment)",
+      "status": "planned",
+      "redistribution": "to_verify"
+    },
+    {
+      "id": "us_ny.nyserda_solar",
+      "jurisdiction": "US-NY",
+      "publisher": "NYSERDA",
+      "url": "https://data.ny.gov/resource/3x8r-34rs.json",
+      "dataset_id": "3x8r-34rs",
+      "access": "free, no account",
+      "trades": [
+        "solar_electrical",
+        "roofing"
+      ],
+      "signal": "Non-residential solar installs with install date and size",
+      "status": "planned",
+      "redistribution": "to_verify"
+    },
+    {
+      "id": "us_ny.dol_elevator_contractors",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Department of Labor",
+      "url": "https://data.ny.gov/resource/jrac-r9vc.json",
+      "dataset_id": "jrac-r9vc",
+      "access": "free, no account",
+      "trades": [
+        "elevator_services"
+      ],
+      "signal": "Licensed elevator contractors (market map, not buyers)",
+      "status": "planned",
+      "redistribution": "to_verify"
+    },
+    {
+      "id": "us_il.chicago_building_permits",
+      "jurisdiction": "US-IL",
+      "publisher": "City of Chicago",
+      "url": "https://data.cityofchicago.org/resource/ydr8-5enu.json",
+      "dataset_id": "ydr8-5enu",
+      "access": "free, no account",
+      "trades": [
+        "post_construction_cleaning",
+        "general"
+      ],
+      "signal": "Issued building permits with work descriptions",
+      "status": "reference_only",
+      "redistribution": "to_verify"
+    },
+    {
+      "id": "us_federal.osha_inspections",
+      "jurisdiction": "US",
+      "publisher": "US Department of Labor, OSHA",
+      "url": "https://enforcedata.dol.gov/",
+      "dataset_id": "osha_inspection",
+      "access": "free, no account",
+      "trades": [
+        "general"
+      ],
+      "signal": "Workplace inspections and violations by establishment",
+      "status": "planned",
+      "redistribution": "to_verify"
+    },
+    {
+      "id": "us_federal.sam_opportunities",
+      "jurisdiction": "US",
+      "publisher": "US General Services Administration, SAM.gov",
+      "url": "https://sam.gov/",
+      "dataset_id": "sam_opportunities",
+      "access": "free, no account",
+      "trades": [
+        "general"
+      ],
+      "signal": "Federal contract opportunities by trade code",
+      "status": "planned",
+      "redistribution": "to_verify"
+    }
+  ]
+}

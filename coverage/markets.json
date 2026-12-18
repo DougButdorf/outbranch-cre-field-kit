@@ -1,0 +1,123 @@
+{
+  "schema_version": "outbranch.coverage.v0",
+  "updated": "2026-12-18",
+  "note": "Coverage tiers describe what this open kit and the hosted Outbranch Lead Engine can honestly serve today. 'focus' means we build and verify there first. Nothing here implies a market is open for sale.",
+  "tiers": {
+    "focus": "Public connectors shipping in this kit, plus Lead Engine coverage in build.",
+    "foundation": "Public connectors on the same interface; no Lead Engine coverage yet.",
+    "planned": "Interface ready; no connectors yet. Contributions welcome."
+  },
+  "markets": [
+    {
+      "jurisdiction": "US-NY",
+      "name": "New York State outside New York City",
+      "coverage_tier": "focus",
+      "counties": [
+        "Albany",
+        "Allegany",
+        "Broome",
+        "Cattaraugus",
+        "Cayuga",
+        "Chautauqua",
+        "Chemung",
+        "Chenango",
+        "Clinton",
+        "Columbia",
+        "Cortland",
+        "Delaware",
+        "Dutchess",
+        "Erie",
+        "Essex",
+        "Franklin",
+        "Fulton",
+        "Genesee",
+        "Greene",
+        "Hamilton",
+        "Herkimer",
+        "Jefferson",
+        "Lewis",
+        "Livingston",
+        "Madison",
+        "Monroe",
+        "Montgomery",
+        "Nassau",
+        "Niagara",
+        "Oneida",
+        "Onondaga",
+        "Ontario",
+        "Orange",
+        "Orleans",
+        "Oswego",
+        "Otsego",
+        "Putnam",
+        "Rensselaer",
+        "Rockland",
+        "St. Lawrence",
+        "Saratoga",
+        "Schenectady",
+        "Schoharie",
+        "Schuyler",
+        "Seneca",
+        "Steuben",
+        "Suffolk",
+        "Sullivan",
+        "Tioga",
+        "Tompkins",
+        "Ulster",
+        "Warren",
+        "Washington",
+        "Wayne",
+        "Westchester",
+        "Wyoming",
+        "Yates"
+      ],
+      "excluded": [
+        "Bronx",
+        "Kings",
+        "New York",
+        "Queens",
+        "Richmond"
+      ],
+      "excluded_reason": "New York City is not in the current focus.",
+      "priority_regions": [
+        {
+          "name": "North Country",
+          "counties": [
+            "Clinton",
+            "Essex",
+            "Franklin"
+          ]
+        },
+        {
+          "name": "Central New York",
+          "counties": [
+            "Onondaga",
+            "Oswego",
+            "Cayuga",
+            "Madison",
+            "Cortland"
+          ]
+        }
+      ],
+      "status_note": "First target for the hosted Lead Engine. No launch date is promised; public connectors in this kit work statewide where the source covers it."
+    },
+    {
+      "jurisdiction": "US",
+      "name": "United States federal sources",
+      "coverage_tier": "foundation",
+      "counties": []
+    },
+    {
+      "jurisdiction": "US-IL",
+      "name": "City of Chicago permits (engineering reference only)",
+      "coverage_tier": "planned",
+      "counties": []
+    },
+    {
+      "jurisdiction": "US-*",
+      "name": "Other states",
+      "coverage_tier": "planned",
+      "counties": []
+    }
+  ]
+}

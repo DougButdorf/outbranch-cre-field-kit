@@ -1,0 +1,19 @@
+# Outbranch trade lead kit
+
+> Open, standard-library Python kit for building evidence-backed lead generators for commercial trade service companies (HVAC, water treatment, elevator, roofing, solar, environmental) from free public records. Every lead has a dated trigger, a verifiable receipt, observed facts kept apart from inferred demand, and a verification step. Focus market: New York State outside New York City (57 counties). Designed for nationwide expansion.
+
+Status: preview. License: Apache-2.0 (code and schemas). Signals are demand signals, not confirmed buyers.
+
+## Start here
+- [README](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/README.md): what the kit does and where it works
+- [SKILL.md](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/SKILL.md): step-by-step instructions for agents
+- [Signal schema](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/schema/trade_signal.v0.schema.json): outbranch.trade_signal.v0
+- [Receipts](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/RECEIPTS.md): how to verify a lead against its source
+
+## Data
+- [Coverage map](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/coverage/markets.json): which jurisdictions are focus, foundation or planned
+- [Public source catalog](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/connectors/sources.json): free sources, trades they signal, reuse-terms status
+- [Trades](https://github.com/DougButdorf/outbranch-cre-field-kit/tree/main/trades): one page per trade
+
+## Optional
+- [Outbranch Lead Engine](https://cre.outbranch.net): hosted enrichment, ranking, monitoring and delivery by trade and territory (in build for NY focus regions)
