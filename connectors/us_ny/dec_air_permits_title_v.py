@@ -2,8 +2,10 @@
 """Connector for NYS DEC Title V Air Permits (us_ny.dec_air_permits_title_v).
 
 Reads public NY Open Data Socrata dataset ``4n3a-en4b`` without credentials.
-Note: this upstream table has no ``county`` column; omit ``county`` to fetch
-statewide and filter downstream by municipality, ZIP, or coordinates.
+This upstream table carries no ``county`` column; coordinates from ``georeference``
+are placed inside NY counties using simplified US Census TIGER county boundaries
+(``tiger_county_polygon``). Rows whose county cannot be resolved are omitted
+from county-filtered and default non-NYC runs.
 Dry-run by default: prints an ``outbranch.trade_signal.v0`` JSON array to stdout.
 """
 
@@ -34,13 +36,24 @@ from connectors._common import (  # noqa: E402
     socrata_record_url,
     utcnow_iso,
 )
+from connectors.us_ny._geo import (  # noqa: E402
+    METHOD_TIGER_POLYGON,
+    resolve_ny_county,
+)
 
 SOURCE_ID = "us_ny.dec_air_permits_title_v"
 SOURCE_URL = "https://data.ny.gov/resource/4n3a-en4b.json"
+ID_FIELD = "permit_id"
 JURISDICTION = "US-NY"
 TRADES = ["hvac_mep"]
 SIGNAL_TYPE = "air_permit_title_v"
-SUPPORTS_COUNTY_FILTER = False
+SUPPORTS_COUNTY_FILTER = True
+COUNTY_RESOLUTION = METHOD_TIGER_POLYGON
+COUNTY_CLI_NOTE = (
+    "no upstream county column; resolving georeference points via US Census "
+    "TIGER county polygons (tiger_county_polygon) and omitting rows whose county "
+    "cannot be resolved."
+)
 
 
 def normalize_row(
@@ -54,7 +67,6 @@ def normalize_row(
     if not permit_id:
         return None
 
-    county = normalize_county(row.get("county"))
     locality = clean_text(row.get("facility_city"))
     address = clean_text(row.get("facility_location"))
     zip_code = clean_zip(row.get("facility_zip"))
@@ -63,6 +75,12 @@ def normalize_row(
     exp_date = clean_date(row.get("expiration_date"))
     doc_url = extract_url(row.get("url_to_permit_text"))
     geo = extract_georeference(row.get("georeference"))
+    county, method = resolve_ny_county(
+        row.get("county"),
+        geo=geo,
+        allow_polygon=True,
+        allow_zcta=False,
+    )
 
     if issue_date and exp_date:
         why_now = (
@@ -83,6 +101,11 @@ def normalize_row(
         observed.append(f"Permit expiration date: {exp_date}")
     if zip_code:
         observed.append(f"Recorded ZIP code: {zip_code}")
+    if county and method == METHOD_TIGER_POLYGON:
+        observed.append(
+            f"County resolved from georeference via US Census TIGER polygon "
+            f"({METHOD_TIGER_POLYGON}): {county}"
+        )
     if doc_url:
         observed.append(f"Public permit text URL: {doc_url}")
 
@@ -90,7 +113,7 @@ def normalize_row(
         source_id=SOURCE_ID,
         source_url=SOURCE_URL,
         record_id=permit_id,
-        record_url=socrata_record_url(SOURCE_URL, permit_id=permit_id),
+        record_url=socrata_record_url(SOURCE_URL, **{ID_FIELD: permit_id}),
         raw_row=row,
         retrieved_at=retrieved_at,
     )
@@ -147,7 +170,7 @@ def fetch(
     ts = retrieved_at or utcnow_iso()
     seen_ids: set[str] = set()
     emitted = 0
-    effective_page = min(page_size, max(limit * 2, 50))
+    effective_page = page_size if target_county else min(page_size, max(limit * 2, 50))
 
     for row in iter_socrata_rows(
         SOURCE_URL,
@@ -158,7 +181,7 @@ def fetch(
         sig = normalize_row(row, retrieved_at=ts, synthetic=synthetic)
         if sig is None:
             continue
-        if not include_nyc and sig["county"] in NYC_COUNTIES:
+        if not include_nyc and (sig["county"] is None or sig["county"] in NYC_COUNTIES):
             continue
         if target_county and sig["county"] != target_county:
             continue
@@ -181,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
         fetch_fn=fetch,
         argv=argv,
         supports_county=SUPPORTS_COUNTY_FILTER,
+        county_note=COUNTY_CLI_NOTE,
     )
 
 

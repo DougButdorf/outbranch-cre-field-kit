@@ -37,10 +37,12 @@ from connectors._common import (  # noqa: E402
 
 SOURCE_ID = "us_ny.nyserda_solar"
 SOURCE_URL = "https://data.ny.gov/resource/3x8r-34rs.json"
+ID_FIELD = "project_number"
 JURISDICTION = "US-NY"
 TRADES = ["solar_electrical", "roofing"]
 SIGNAL_TYPE = "solar_installed"
 SUPPORTS_COUNTY_FILTER = True
+COUNTY_RESOLUTION = "source_county_field"
 
 
 def normalize_row(
@@ -203,7 +205,7 @@ def fetch(
         sig = normalize_row(row, retrieved_at=ts, synthetic=synthetic)
         if sig is None:
             continue
-        if not include_nyc and sig["county"] in NYC_COUNTIES:
+        if not include_nyc and (sig["county"] is None or sig["county"] in NYC_COUNTIES):
             continue
         if target_county and sig["county"] != target_county:
             continue

@@ -2,6 +2,9 @@
 """Connector for NYS DEC Bulk Storage Facilities (us_ny.dec_bulk_storage).
 
 Reads public NY Open Data Socrata dataset ``pteg-c78n`` without credentials.
+Note: ``program_number`` can occasionally appear across multiple ``program_type``
+rows (e.g. PBS vs. CBS); per ``RECEIPTS.md``, ``record_url`` queries by
+``program_number`` without ``$select`` and each raw row is hashed separately.
 Dry-run by default: prints an ``outbranch.trade_signal.v0`` JSON array to stdout.
 """
 
@@ -34,10 +37,12 @@ from connectors._common import (  # noqa: E402
 
 SOURCE_ID = "us_ny.dec_bulk_storage"
 SOURCE_URL = "https://data.ny.gov/resource/pteg-c78n.json"
+ID_FIELD = "program_number"
 JURISDICTION = "US-NY"
 TRADES = ["environmental_mep"]
 SIGNAL_TYPE = "bulk_storage_facility_active"
 SUPPORTS_COUNTY_FILTER = True
+COUNTY_RESOLUTION = "source_county_field"
 
 
 def normalize_row(
@@ -93,8 +98,7 @@ def normalize_row(
         record_id=record_id,
         record_url=socrata_record_url(
             SOURCE_URL,
-            program_type=program_type,
-            program_number=program_number,
+            **{ID_FIELD: program_number},
         ),
         raw_row=row,
         retrieved_at=retrieved_at,
@@ -174,7 +178,7 @@ def fetch(
         sig = normalize_row(row, retrieved_at=ts, synthetic=synthetic)
         if sig is None:
             continue
-        if not include_nyc and sig["county"] in NYC_COUNTIES:
+        if not include_nyc and (sig["county"] is None or sig["county"] in NYC_COUNTIES):
             continue
         if target_county and sig["county"] != target_county:
             continue
