@@ -1,6 +1,7 @@
 # Environmental and tank services leads in New York State outside New York City
 
-**Status:** draft page, refreshed 2026-12-18 against main at commit `40ff1a1`. The bulk storage connector is active and was run for this page. Its reuse terms are recorded as `verified` in the catalog (published factual records). The inference remains a recipe, not a validated prediction.
+<!-- outbranch:status us_ny.dec_bulk_storage us_federal.usaspending_awards -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.dec_bulk_storage` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers environmental and tank services (trade id `environmental_mep`).
 
@@ -18,19 +19,17 @@ One source signals this trade: the state's bulk storage registry. An active faci
 - **Rule.** Capacity is not reported. The dataset lists one row per tank and material, so neither one row nor a sum is a reliable facility capacity. Source: `us_ny.dec_bulk_storage`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
 
-## Sources
+<!-- outbranch:sources us_ny.dec_bulk_storage us_federal.usaspending_awards -->## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
 | `us_ny.dec_bulk_storage` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/pteg-c78n.json | Active petroleum and chemical bulk storage facilities | `active` | `source_county_field` | `verified` |
 | `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
 
-- County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one. Records that cannot be resolved are left out of county-filtered results.
-- `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it. Do not redistribute derived data from these sources until the terms are verified.
+- County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one.
+- `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it.
 - `verified` means the reuse terms were checked and allow republishing published factual records. `restricted` means the terms limit the use itself, and the kit does not prospect from that source.
-- SAM.gov is listed in the catalog but is on hold (`planned`). Open federal bids are not read by this kit today.
-
-A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 80, `water_treatment` 80, `solar_electrical` 56, `elevator_services` 32, `environmental_mep` 17, `roofing` 15.
+<!-- /outbranch:sources -->
 
 ## Example opportunity
 
@@ -40,9 +39,9 @@ The worked example below returns one real signal. Read it through the kit's four
 - How confident: `observed` lists what the record states. `inferred` holds the connector's standing reasoning, with a confidence label and no probability.
 - What next: the connector's standing verification step.
 
-## Worked example from a real run
+<!-- outbranch:example source=us_ny.dec_bulk_storage county=Onondaga prompt="Get me leads for a tank testing and environmental services company in Onondaga County, New York." -->## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `40ff1a1`, with no account or key.
+Run on 2026-12-18 against main at commit `4902af1`, with no account or key.
 
 Prompt the operator gave: "Get me leads for a tank testing and environmental services company in Onondaga County, New York."
 
@@ -50,7 +49,7 @@ Command:
 
     python3 -m connectors.us_ny.dec_bulk_storage --county Onondaga --limit 1
 
-Output, as printed. The catalog records this source's reuse terms as `verified` (published factual records). Phone numbers and personal contact details stay off this page either way.
+Output, as printed. The catalog records this source's reuse terms as `verified` (published factual records). Phone numbers and email addresses are removed before printing.
 
 ```json
 [
@@ -94,7 +93,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
       "source_url": "https://data.ny.gov/resource/pteg-c78n.json",
       "record_url": "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000013&program_type=CBS",
       "record_id": "7-000013",
-      "retrieved_at": "2026-12-18T18:27:02.612317+00:00",
+      "retrieved_at": "2026-12-18T18:33:12.909775+00:00",
       "content_sha256": "8065ce00f0d695f9b400d252e50719522115c87c3d19aca541fa58440c0b2d21",
       "redistribution": "verified"
     }
@@ -102,12 +101,18 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
 ]
 ```
 
-Receipt check, same day: the record URL returned HTTP 200 with 4 rows (one per tank at the facility); the SHA-256 recomputed from the first row matched `content_sha256`; its `program_number` matched `record_id`.
+Receipt check, same day: the record URL returned HTTP 200 with 4 rows; the SHA-256 recomputed from the first row matched `content_sha256`; its `program_number` matched `record_id`.
+<!-- /outbranch:example -->
 
 ## Coverage
 Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`. A county counts as thin for a trade when a run returns fewer than three signals.
 
-- `us_ny.dec_bulk_storage`: 13,917 signals in 57 of the 57 counties. Priority counties: Clinton 199, Essex 151, Franklin 132, Onondaga 709, Oswego 224, Cayuga 195, Madison 123, Cortland 98. Thin, fewer than three:  (0 counties).
+<!-- outbranch:coverage us_ny.dec_bulk_storage -->## Coverage
+
+Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`. A county counts as thin for a trade when a run returns fewer than 3 signals.
+
+- `us_ny.dec_bulk_storage`: 13,917 signals in 57 of the 57 counties. Priority counties: Clinton 199, Essex 151, Franklin 132, Onondaga 709, Oswego 224, Cayuga 195, Madison 123, Cortland 98. Thin, fewer than 3:  (0 counties).
+<!-- /outbranch:coverage -->
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.
 - Other states: planned. The connector interface is the same everywhere, but no other state has connectors yet.
 

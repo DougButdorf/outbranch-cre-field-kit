@@ -70,3 +70,19 @@ A draft page may be merged while connectors are still being added, if every open
 ## 6. Open question: where pages are published as HTML
 
 A page can be indexed only when it is HTML at a public URL. The location is not decided. One option is GitHub Pages served from this repository. The blind-run test set ([tests/coverage/README.md](../tests/coverage/README.md)) needs each page's publish date, so record the decision here once it is made.
+
+## 7. Generated blocks
+
+Parts of each page are filled by `tools/gen_trade_pages.py`, between `<!-- outbranch:... -->` markers. Edit the prose. Leave the blocks to the tool.
+
+```bash
+python3 tools/gen_trade_pages.py
+```
+
+Rules the tool enforces, read from `connectors/sources.json` and from nowhere else:
+
+- A `restricted` source gets no worked example, no recipe and no coverage count.
+- A source that is still `to_verify` gets the command and the receipt only. Record content is not copied.
+- A `verified` source gets its real output, with phone numbers and email addresses removed first.
+
+Live mode runs the connectors and re-checks each receipt against its record URL. Offline mode, used by the tests, reads a fixture and touches no network.
