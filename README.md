@@ -1,21 +1,56 @@
-# Outbranch CRE · field kit
+# Outbranch trade lead kit
 
-A local, bring-your-own-data workflow for commercial real estate agents and their software. **Preview**, not a live inventory feed. No login, network, tracking, or dependencies. Python 3.10+.
+Build evidence-backed trade-service lead generators with public records. Starting in New York outside NYC, designed for nationwide expansion.
 
-Try a synthetic market with one qualifying result:
+For HVAC, water treatment, elevator, roofing, solar, environmental and other commercial service companies, and for the AI agents their owners ask to "get me leads" or "build me a lead generator". Python 3.10+, standard library only, no account, no key, no tracking.
 
-    python3 qualify.py example.json Demo office 2026-12-16
-    python3 -m unittest -v
+**Status: preview.** The schema, source catalog and coverage map are in place. Public NY connectors are being added next. No license has been chosen yet (see [issue #4](https://github.com/DougButdorf/outbranch-cre-field-kit/issues/4)), so treat this as read-only until one is.
 
-Copy example.json **outside the repository** for your own authorized inputs. Pass the file path, exact territory, exact use and ISO as-of date. Output is JSON. The default minimum of three is a demonstration setting, not a claim of market coverage. A thin result should offer an opt-in alert, a clearly labeled wider search or a request for research. Never invent matches or silently broaden the query.
+## What every lead answers
 
-## Contract for agents
+Every signal follows [`schema/trade_signal.v0.schema.json`](schema/trade_signal.v0.schema.json) and answers four questions:
 
-* Input is a JSON array. Each row describes one version of a canonical offer, not an entire building. Assign one stable id per offer; keep genuinely distinct units separate. Surrounding whitespace is stripped. Repeated ids are conflicts and all their versions are excluded.
-* Only exact, current records with boolean active, authorized and identity_verified all true qualify. checked is an ISO date, at most 14 days old. An upstream reviewer must verify availability, location, lawful use and current version-specific permission and apply withdrawals before export. The script does not establish rights or check live sources.
-* Output: count, sorted eligible ids, and thin or sufficient for this query only. Never infer broker authority, publication clearance or a market launch from this diagnostic. Invalid documents fail rather than returning an empty search. No messaging, payment or publication actions.
-* Keep real data, client requests, credentials and contact lists out of Git, examples and issues. Use fictional reproductions only.
+1. **Why now?** A specific, dated trigger from a public record.
+2. **What proves it?** A receipt: source, record id, retrieval time and a SHA-256 of the record ([RECEIPTS.md](RECEIPTS.md)).
+3. **How confident?** Facts the source states (`observed`) are kept apart from the service need we infer (`inferred`), rated low or medium. No probabilities, because open recipes are not validated predictions.
+4. **What next?** A practical way to verify the need before reaching out.
 
-## Roadmap
+Every signal says it is a demand signal, not a confirmed buyer. A truthful "nothing found here" beats an invented lead.
 
-[Issues](https://github.com/DougButdorf/outbranch-cre-field-kit/issues) track the public workflow: multi-query coverage, source health, consent and withdrawal fixtures, CRM handoff and outcome receipts. Hosted data, private portfolios, prediction models and commercial agreements are outside this repo. No license decision implied by preview publication.
+## Try it
+
+    python3 tools/validate.py                         # checks the catalog, coverage map and examples
+    python3 tools/validate.py my-signals.json         # checks your own signals
+    python3 -m unittest discover -s tests -v
+
+## Where it works
+
+[`coverage/markets.json`](coverage/markets.json) is the source of truth. Today:
+
+* **Focus:** New York State outside New York City, all 57 counties. Priority regions are the North Country (Clinton, Essex, Franklin) and Central New York (Onondaga, Oswego, Cayuga, Madison, Cortland).
+* **Foundation:** US federal sources on the same interface.
+* **Planned:** every other state. The connector interface is the same everywhere, so a new state never breaks an agent already using the kit.
+
+## Public sources
+
+[`connectors/sources.json`](connectors/sources.json) lists free public sources, the trades each one signals, and whether its reuse terms have been checked (`redistribution`). Reading a record is not the same as being allowed to republish it. How connectors work: [connectors/README.md](connectors/README.md).
+
+## Trades
+
+[trades/](trades/) has one page per trade: what to look for, which sources signal it, and a worked example.
+
+## For agents
+
+See [SKILL.md](SKILL.md) and [llms.txt](llms.txt).
+
+## Outbranch Lead Engine
+
+This kit stays useful on its own. The hosted [Outbranch Lead Engine](https://cre.outbranch.net) adds proprietary enrichment, ranking, monitoring and delivery for a trade and territory, on the same terms for people and authorized agents. It is in build for the NY focus regions; nothing in this repo claims live coverage, validated accuracy or available exclusive territories.
+
+## Also here
+
+[`examples/listing-input/`](examples/listing-input/) is an older offline check that tests whether listing rows are eligible to show. It is about listing inputs, not service demand.
+
+## Rules for contributions
+
+No real personal data, credentials, client requests or contact lists in Git, examples or issues. Use synthetic fixtures. No bulk copies of source data: ship loaders, not dumps.

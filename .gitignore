@@ -1,6 +1,13 @@
-*
-!README.md
-!example.json
-!qualify.py
-!test_qualify.py
-!.gitignore
+# Keep real data and secrets out of Git. Ship loaders and synthetic fixtures, not dumps.
+.env
+.env.*
+*.sqlite
+*.sqlite3
+*.db
+snapshots/
+data/
+private/
+out/
+__pycache__/
+*.pyc
+.DS_Store
