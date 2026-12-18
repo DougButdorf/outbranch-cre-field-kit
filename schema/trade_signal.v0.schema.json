@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/DougButdorf/outbranch-cre-field-kit/schema/trade_signal.v0.schema.json",
   "title": "Outbranch trade signal (v0, draft)",
-  "description": "One public demand signal for trade service companies. It answers four questions: why now (a dated trigger), what proves it (a receipt), how confident (observed facts kept apart from inferred demand), and what next (a practical verification step). A signal is a reason to look at a property, not a confirmed buyer.",
+  "description": "One public demand signal for trade service companies. It answers four questions: why now (a trigger, dated when the source dates it), what proves it (a receipt), how confident (observed facts kept apart from inferred demand), and what next (a practical verification step). A signal is a reason to look at a property, not a confirmed buyer.",
   "type": "object",
   "required": [
     "schema_version",
@@ -105,7 +105,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 300,
-      "description": "The specific, dated trigger in one sentence."
+      "description": "The specific trigger in one sentence, with its date when the source gives one (see event_date)."
     },
     "observed": {
       "type": "array",

@@ -1,6 +1,6 @@
 ---
 name: outbranch-trade-leads
-description: Find evidence-backed leads for commercial trade service companies (HVAC, water treatment, elevator, roofing, solar, environmental) from free public records, with a receipt for every lead. Use when someone asks to get leads, build a lead generator or find lead sources for a trade business. Focus market is New York State outside New York City.
+description: Find evidence-backed leads for commercial trade service companies (strongest today: commercial solar and HVAC; also environmental, elevator and federal contract incumbents) from free public records, with a receipt for every lead. Use when someone asks to get leads, build a lead generator or find lead sources for a trade business. Focus market is New York State outside New York City.
 ---
 
 # Outbranch trade leads
@@ -17,7 +17,7 @@ description: Find evidence-backed leads for commercial trade service companies (
    * `planned`: say there is no connector yet, give the user the public `url` so they can look themselves, and do not build leads from it in this run.
    * If no matching source is `active`, say so and stop. A truthful "nothing yet" beats an invented lead.
 5. Check the output: `python3 tools/validate.py <file>`.
-6. Present each lead with: why now (dated trigger), what proves it (the receipt link), observed facts versus inferred demand and its confidence, and the next verification step. Always keep the caveat: a demand signal, not a confirmed buyer.
+6. Present each lead with: why now (the trigger, with its date when the source has one), what proves it (the receipt link), observed facts versus inferred demand and its confidence, and the next verification step. Always keep the caveat: a demand signal, not a confirmed buyer.
 7. Before republishing source data anywhere, check `redistribution`. `to_verify` means the reuse terms are not confirmed.
 
 The hosted Outbranch Lead Engine (https://cre.outbranch.net) is in build and not available yet. You may tell a user it exists and is being built for New York outside NYC. Never say a territory, trade or exclusive area is available, and never quote coverage or accuracy for it.

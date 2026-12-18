@@ -276,16 +276,38 @@ class RestrictedSourceError(ValueError):
     """Raised when a source's publisher restricts use so it may not feed lead generation."""
 
 
-def catalog_entry(source_id: str) -> dict[str, Any]:
-    """A source's entry in connectors/sources.json, the single source of truth for status and rights."""
+class CatalogUnavailableError(RuntimeError):
+    """Raised when connectors/sources.json cannot be read; real signals fail closed."""
+
+
+def _load_catalog() -> dict[str, dict[str, Any]]:
     global _CATALOG_CACHE
     if _CATALOG_CACHE is None:
         try:
             with open(_CATALOG_PATH, encoding="utf-8") as f:
-                _CATALOG_CACHE = {e["id"]: e for e in json.load(f).get("sources", [])}
-        except (OSError, ValueError):
-            _CATALOG_CACHE = {}
-    return _CATALOG_CACHE.get(source_id, {})
+                entries = json.load(f).get("sources", [])
+            _CATALOG_CACHE = {e["id"]: e for e in entries}
+        except (OSError, ValueError, KeyError, AttributeError) as exc:
+            # Do not cache: fail closed now and retry next time.
+            raise CatalogUnavailableError(f"cannot read source catalog {_CATALOG_PATH}: {exc}") from exc
+    return _CATALOG_CACHE
+
+
+def catalog_entry(source_id: str) -> dict[str, Any]:
+    """A source's entry in connectors/sources.json, the single source of truth for status and rights."""
+    return _load_catalog().get(source_id, {})
+
+
+def require_active(source_id: str) -> None:
+    """Fail closed: real signals only from sources the catalog explicitly marks active."""
+    entry = catalog_entry(source_id)
+    status = entry.get("status")
+    if status == "restricted":
+        raise RestrictedSourceError(restriction_message(source_id))
+    if status != "active":
+        raise RestrictedSourceError(
+            f"{source_id} is not marked active in connectors/sources.json (status: {status!r}); no real signals."
+        )
 
 
 def catalog_redistribution(source_id: str) -> str:
@@ -295,11 +317,17 @@ def catalog_redistribution(source_id: str) -> str:
 
 
 def is_restricted(source_id: str) -> bool:
-    return catalog_entry(source_id).get("status") == "restricted"
+    try:
+        return catalog_entry(source_id).get("status") == "restricted"
+    except CatalogUnavailableError:
+        return True
 
 
 def restriction_message(source_id: str) -> str:
-    r = catalog_entry(source_id).get("use_restriction") or {}
+    try:
+        r = catalog_entry(source_id).get("use_restriction") or {}
+    except CatalogUnavailableError as exc:
+        return f"{source_id}: {exc}"
     return (
         f"{source_id} is restricted by its publisher and is not used for lead generation: "
         f"{r.get('text', 'see connectors/sources.json')} ({r.get('source', 'no link recorded')})"
@@ -351,8 +379,8 @@ def build_signal(
     synthetic: bool = False,
 ) -> dict[str, Any]:
     """Build a schema-conformant ``outbranch.trade_signal.v0`` dictionary."""
-    if is_restricted(source_id) and not synthetic:
-        raise RestrictedSourceError(restriction_message(source_id))
+    if not synthetic:
+        require_active(source_id)
     return {
         "schema_version": SCHEMA_VERSION,
         "signal_id": f"{source_id}:{record_id}",
@@ -390,8 +418,10 @@ def run_connector_cli(
     supports_state: bool = False,
 ) -> int:
     """Dry-run-by-default CLI that prints a JSON array of signals to stdout."""
-    if is_restricted(source_id):
-        print(restriction_message(source_id), file=sys.stderr)
+    try:
+        require_active(source_id)
+    except (RestrictedSourceError, CatalogUnavailableError) as exc:
+        print(str(exc), file=sys.stderr)
         return 3
     parser = argparse.ArgumentParser(description=description)
     if supports_state:
