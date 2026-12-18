@@ -268,6 +268,26 @@ def truncate_text(text: str, max_len: int = 300) -> str:
     return cleaned[: max_len - 3].rstrip() + "..."
 
 
+_CATALOG_PATH = __import__("pathlib").Path(__file__).resolve().parent / "sources.json"
+_REDISTRIBUTION_CACHE: dict[str, str] | None = None
+
+
+def catalog_redistribution(source_id: str) -> str:
+    """Redistribution status for a source, read from connectors/sources.json (the single source of truth)."""
+    global _REDISTRIBUTION_CACHE
+    if _REDISTRIBUTION_CACHE is None:
+        try:
+            with open(_CATALOG_PATH, encoding="utf-8") as f:
+                entries = json.load(f).get("sources", [])
+            _REDISTRIBUTION_CACHE = {
+                e["id"]: e.get("redistribution", DEFAULT_REDISTRIBUTION) for e in entries
+            }
+        except (OSError, ValueError):
+            _REDISTRIBUTION_CACHE = {}
+    value = _REDISTRIBUTION_CACHE.get(source_id, DEFAULT_REDISTRIBUTION)
+    return value if value in ("verified", "to_verify") else DEFAULT_REDISTRIBUTION
+
+
 def build_receipt(
     *,
     source_id: str,
@@ -276,8 +296,10 @@ def build_receipt(
     raw_row: dict[str, Any],
     retrieved_at: str,
     record_url: str | None = None,
-    redistribution: str = DEFAULT_REDISTRIBUTION,
+    redistribution: str | None = None,
 ) -> dict[str, Any]:
+    if redistribution is None:
+        redistribution = catalog_redistribution(source_id)
     return {
         "source_id": source_id,
         "source_url": source_url,

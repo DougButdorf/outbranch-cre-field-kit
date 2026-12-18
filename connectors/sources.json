@@ -18,9 +18,11 @@
       ],
       "signal": "Registered cooling towers, sampling and compliance status",
       "status": "active",
-      "redistribution": "to_verify",
+      "redistribution": "verified",
       "county_resolution": "source_county_field",
-      "notes": "Uses upstream county column directly; excludes Decommissioned and Out of Service towers by default (include_inactive=False) as well as NYC boroughs and rows without a resolved county."
+      "notes": "Uses upstream county column directly; excludes Decommissioned and Out of Service towers by default (include_inactive=False) as well as NYC boroughs and rows without a resolved county.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
     },
     {
       "id": "us_ny.dec_bulk_storage",
@@ -36,9 +38,11 @@
       ],
       "signal": "Active petroleum and chemical bulk storage facilities",
       "status": "active",
-      "redistribution": "to_verify",
+      "redistribution": "verified",
       "county_resolution": "source_county_field",
-      "notes": "Uses upstream county column directly; NYC boroughs and rows without a resolved county are excluded by default. Upstream pteg-c78n has one row per tank; the connector deduplicates to one signal per program_type:program_number and omits capacity: rows are per tank and material, so neither one row nor a sum is a reliable facility capacity. Capacity returns only once distinct active tanks and their capacities can be verified."
+      "notes": "Uses upstream county column directly; NYC boroughs and rows without a resolved county are excluded by default. Upstream pteg-c78n has one row per tank; the connector deduplicates to one signal per program_type:program_number and omits capacity: rows are per tank and material, so neither one row nor a sum is a reliable facility capacity. Capacity returns only once distinct active tanks and their capacities can be verified.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
     },
     {
       "id": "us_ny.dec_air_permits_state",
@@ -54,9 +58,11 @@
       ],
       "signal": "State facility air permits (boilers, generators)",
       "status": "active",
-      "redistribution": "to_verify",
+      "redistribution": "verified",
       "county_resolution": "zcta_single_county",
-      "notes": "No upstream county or coordinate column. Resolves facility_zip only when its US Census 2020 ZCTA lies wholly inside one NY county (labeled zcta_single_county; Census ZCTAs approximate USPS ZIPs and are not verified facility locations). Cross-county, NYC, and unresolved rows are omitted by default."
+      "notes": "No upstream county or coordinate column. Resolves facility_zip only when its US Census 2020 ZCTA lies wholly inside one NY county (labeled zcta_single_county; Census ZCTAs approximate USPS ZIPs and are not verified facility locations). Cross-county, NYC, and unresolved rows are omitted by default.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
     },
     {
       "id": "us_ny.dec_air_permits_title_v",
@@ -72,9 +78,11 @@
       ],
       "signal": "Title V air permits (large combustion equipment)",
       "status": "active",
-      "redistribution": "to_verify",
+      "redistribution": "verified",
       "county_resolution": "tiger_county_polygon",
-      "notes": "No upstream county column. Places georeference point inside simplified US Census TIGER NY county polygons (tiger_county_polygon; boundaries are simplified at 0.001 deg / ~100 m, so points within a few hundred feet of a county line can land in the adjacent county). NYC and unresolved rows are omitted by default."
+      "notes": "No upstream county column. Places georeference point inside simplified US Census TIGER NY county polygons (tiger_county_polygon; boundaries are simplified at 0.001 deg / ~100 m, so points within a few hundred feet of a county line can land in the adjacent county). NYC and unresolved rows are omitted by default.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
     },
     {
       "id": "us_ny.nyserda_solar",
@@ -91,9 +99,11 @@
       ],
       "signal": "Non-residential solar installs with install date and size",
       "status": "active",
-      "redistribution": "to_verify",
+      "redistribution": "verified",
       "county_resolution": "source_county_field",
-      "notes": "Uses upstream county column directly; rows without a resolved county or in NYC boroughs are excluded by default."
+      "notes": "Uses upstream county column directly; rows without a resolved county or in NYC boroughs are excluded by default.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
     },
     {
       "id": "us_ny.dol_elevator_contractors",
@@ -109,9 +119,11 @@
       ],
       "signal": "Licensed elevator contractors (market map, not buyers)",
       "status": "active",
-      "redistribution": "to_verify",
+      "redistribution": "verified",
       "county_resolution": "zcta_single_county",
-      "notes": "No upstream county or coordinate column. Resolves NY zip_code only when its US Census 2020 ZCTA lies wholly inside one NY county (labeled zcta_single_county; Census ZCTAs approximate USPS ZIPs and are not verified facility locations). Cross-county, out-of-state, NYC, and unresolved rows are omitted by default."
+      "notes": "No upstream county or coordinate column. Resolves NY zip_code only when its US Census 2020 ZCTA lies wholly inside one NY county (labeled zcta_single_county; Census ZCTAs approximate USPS ZIPs and are not verified facility locations). Cross-county, out-of-state, NYC, and unresolved rows are omitted by default.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
     },
     {
       "id": "us_il.chicago_building_permits",

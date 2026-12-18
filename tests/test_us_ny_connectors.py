@@ -66,7 +66,8 @@ class UsNyConnectorsTest(unittest.TestCase):
         allowed_receipt = set(self.schema["properties"]["receipt"]["properties"].keys())
         self.assertTrue(set(sig["receipt"].keys()) <= allowed_receipt)
         self.assertEqual(sig["receipt"]["content_sha256"], receipts_md_sha256(raw_row))
-        self.assertEqual(sig["receipt"]["redistribution"], "to_verify")
+        catalog = {e["id"]: e for e in json.loads((ROOT / "connectors/sources.json").read_text())["sources"]}
+        self.assertEqual(sig["receipt"]["redistribution"], catalog[sig["receipt"]["source_id"]]["redistribution"])
 
         if sig.get("geo") is not None:
             self.assertEqual(set(sig["geo"].keys()), {"lat", "lon"})
@@ -85,7 +86,8 @@ class UsNyConnectorsTest(unittest.TestCase):
             self.assertEqual(mod.COUNTY_RESOLUTION, entry["county_resolution"])
             self.assertTrue(isinstance(entry.get("notes"), str) and entry["notes"].strip())
             self.assertEqual(entry["status"], "active")
-            self.assertEqual(entry["redistribution"], "to_verify")
+            self.assertEqual(entry["redistribution"], "verified")
+            self.assertIn("77gx-ii52", entry["terms_url"])
 
     def test_tiger_polygons_and_zcta_data_match_62_ny_counties(self):
         ny = next(m for m in self.markets["markets"] if m["jurisdiction"] == "US-NY")
