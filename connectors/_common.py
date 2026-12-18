@@ -183,6 +183,9 @@ def fetch_json(
     timeout: int = 30,
     max_retries: int = 3,
     opener: Callable[..., Any] | None = None,
+    headers: dict[str, str] | None = None,
+    data: bytes | None = None,
+    method: str | None = None,
 ) -> Any:
     """Fetch JSON from a public HTTP endpoint with bounded retry on 429/5xx."""
     full_url = url
@@ -192,14 +195,19 @@ def fetch_json(
         )
         sep = "&" if "?" in url else "?"
         full_url = f"{url}{sep}{query}"
+    req_headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
+    }
+    if headers:
+        req_headers.update(headers)
     last_error: Exception | None = None
     for attempt in range(max_retries):
         req = urllib.request.Request(
             full_url,
-            headers={
-                "User-Agent": USER_AGENT,
-                "Accept": "application/json",
-            },
+            data=data,
+            headers=req_headers,
+            method=method,
         )
         try:
             open_fn = opener or urllib.request.urlopen
@@ -338,16 +346,23 @@ def run_connector_cli(
     argv: list[str] | None = None,
     supports_county: bool = True,
     county_note: str | None = None,
+    supports_state: bool = False,
 ) -> int:
     """Dry-run-by-default CLI that prints a JSON array of signals to stdout."""
     parser = argparse.ArgumentParser(description=description)
+    if supports_state:
+        parser.add_argument(
+            "--state",
+            default=None,
+            help="Optional two-letter US state code filter (e.g. NY).",
+        )
     parser.add_argument(
         "--county",
         default=None,
         help=(
-            "Optional NY county name filter (e.g. Onondaga)."
+            "Optional county name filter (e.g. Onondaga)."
             if supports_county
-            else "Optional NY county name filter (not supported by this source; prints a note on stderr and returns [])."
+            else "Optional county name filter (not supported by this source; prints a note on stderr and returns [])."
         ),
     )
     parser.add_argument(
@@ -370,10 +385,20 @@ def run_connector_cli(
             )
         elif county_note:
             print(f"note: {source_id}: {county_note}", file=sys.stderr)
+        elif supports_state and not getattr(args, "state", None):
+            print(
+                f"note: {source_id}: --county passed without --state on a nationwide federal source; pass --state (e.g. --state NY) to avoid cross-state county name collisions.",
+                file=sys.stderr,
+            )
     try:
-        signals = list(
-            fetch_fn(county=args.county, since=args.since, limit=args.limit)
-        )
+        kwargs: dict[str, Any] = {
+            "county": args.county,
+            "since": args.since,
+            "limit": args.limit,
+        }
+        if supports_state:
+            kwargs["state"] = args.state
+        signals = list(fetch_fn(**kwargs))
     except ValueError as exc:
         print(f"{source_id}: {exc}", file=sys.stderr)
         return 2
