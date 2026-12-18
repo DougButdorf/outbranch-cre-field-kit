@@ -74,7 +74,7 @@
       "status": "active",
       "redistribution": "to_verify",
       "county_resolution": "tiger_county_polygon",
-      "notes": "No upstream county column. Places georeference point inside simplified US Census TIGER NY county polygons (tiger_county_polygon). NYC and unresolved rows are omitted by default."
+      "notes": "No upstream county column. Places georeference point inside simplified US Census TIGER NY county polygons (tiger_county_polygon; boundaries are simplified at 0.001 deg / ~100 m, so points within a few hundred feet of a county line can land in the adjacent county). NYC and unresolved rows are omitted by default."
     },
     {
       "id": "us_ny.nyserda_solar",
@@ -138,29 +138,64 @@
       "dataset_id": "osha_inspection",
       "id_field": null,
       "id_unique": "to_verify",
-      "access": "free, no account",
+      "access": "free, API key or browser download required",
       "trades": [
         "general"
       ],
       "signal": "Workplace inspections and violations by establishment",
       "status": "planned",
-      "redistribution": "to_verify"
+      "redistribution": "to_verify",
+      "notes": "Remains planned under the kit's no-key rule: on 2026-12-18 DOL API v4 (apiprod.dol.gov/v4) required an API key (HTTP 403) and DOL bulk hosts (enforcedata.dol.gov, enfxfr.dol.gov, osha.gov/ords/imis) returned HTTP 403 to standard automated clients."
     },
     {
       "id": "us_federal.sam_opportunities",
       "jurisdiction": "US",
       "publisher": "US General Services Administration, SAM.gov",
-      "url": "https://sam.gov/",
+      "url": "https://sam.gov/api/prod/opps/v2/opportunities",
       "dataset_id": "sam_opportunities",
-      "id_field": null,
+      "id_field": "opportunityId",
       "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
+        "hvac_mep",
+        "water_treatment",
+        "roofing",
+        "solar_electrical",
+        "elevator_services",
+        "post_construction_cleaning",
+        "environmental_mep",
         "general"
       ],
-      "signal": "Federal contract opportunities by trade code",
-      "status": "planned",
-      "redistribution": "to_verify"
+      "signal": "Active federal contract opportunities by trade NAICS code",
+      "status": "active",
+      "redistribution": "to_verify",
+      "county_resolution": "zcta_single_county",
+      "notes": "Reads public SAM.gov search and single-opportunity endpoints without an API key (send Accept: application/hal+json when verifying record_url). No upstream county column; NY ZIPs use single-county Census 2020 ZCTAs (zcta_single_county, not verified facility locations). Contact PII (pointOfContact) is never emitted."
+    },
+    {
+      "id": "us_federal.usaspending_awards",
+      "jurisdiction": "US",
+      "publisher": "US Department of the Treasury, USAspending.gov",
+      "url": "https://api.usaspending.gov/api/v2/awards",
+      "dataset_id": "usaspending_awards",
+      "id_field": "generated_unique_award_id",
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "hvac_mep",
+        "water_treatment",
+        "roofing",
+        "solar_electrical",
+        "elevator_services",
+        "post_construction_cleaning",
+        "environmental_mep",
+        "general"
+      ],
+      "signal": "Federal trade-service contract awards with performance end dates and incumbent contractors",
+      "status": "active",
+      "redistribution": "to_verify",
+      "county_resolution": "source_county_field",
+      "notes": "Uses authoritative place_of_performance.county_name from USAspending.gov nationwide; for --state NY --county queries, pushes NY county FIPS server-side."
     }
   ]
 }
