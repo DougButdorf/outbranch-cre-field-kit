@@ -14,17 +14,17 @@
     ],
     "signal_type": "cooling_tower_registered",
     "event_date": "2026-12-01",
-    "why_now": "Synthetic: the registry shows a cooling tower here with no sampling result recorded since 2026-12-01.",
+    "why_now": "Synthetic: the registry lists this cooling tower with status Sample_Required as of 2026-12-01.",
     "observed": [
-      "Registered cooling tower at this address (synthetic)",
-      "Last sampling date 2026-12-01 (synthetic)"
+      "Registered, in-service cooling tower at this address (synthetic)",
+      "Registry status Sample_Required, last updated 2026-12-01 (synthetic)"
     ],
     "inferred": {
-      "demand": "Water treatment or Legionella sampling service",
-      "basis": "Registered towers need regular sampling and treatment under NY rules; a gap can mean an open vendor slot.",
-      "confidence": "low"
+      "demand": "Legionella sampling or water treatment service",
+      "basis": "The registry itself flags that a sample is required. A missing value alone would not show overdue sampling.",
+      "confidence": "medium"
     },
-    "next_step": "Call the facility manager to confirm who handles tower water treatment today.",
+    "next_step": "Confirm with the facility manager who handles tower sampling and treatment today.",
     "caveat": "demand signal, not a confirmed buyer",
     "media": [],
     "receipt": {
@@ -47,22 +47,21 @@
     "address": "100 Example St",
     "geo": null,
     "trades": [
-      "solar_electrical",
-      "roofing"
+      "solar_electrical"
     ],
     "signal_type": "solar_installed",
     "event_date": "2016-06-15",
-    "why_now": "Synthetic: a commercial rooftop array installed 2016-06-15 is now about ten years old.",
+    "why_now": "Synthetic: a non-residential solar array with an installation date of 2016-06-15 is about ten years old.",
     "observed": [
-      "Non-residential solar install, 250 kW DC (synthetic)",
-      "Install date 2016-06-15 (synthetic)"
+      "Non-residential solar project, 250 kW DC (synthetic)",
+      "date_install 2016-06-15 (synthetic)"
     ],
     "inferred": {
-      "demand": "Solar O&M, inverter replacement, or roof work around the array",
-      "basis": "Inverters commonly reach end of life around 10 to 15 years; roof work under arrays needs coordination.",
+      "demand": "Inverter service or replacement",
+      "basis": "A hypothesis: inverters often need service or replacement around 10 to 15 years after installation. Uses the installation date, never the application date. Size alone does not show whether maintenance is outsourced.",
       "confidence": "low"
     },
-    "next_step": "Check the owner and installer of record and ask whether an O&M contract is in place.",
+    "next_step": "Check whether an O&M contract is in place and who the installer of record is.",
     "caveat": "demand signal, not a confirmed buyer",
     "media": [],
     "receipt": {
