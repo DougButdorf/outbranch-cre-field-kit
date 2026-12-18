@@ -13,6 +13,7 @@ description: Find evidence-backed leads for commercial trade service companies (
 3. Pick sources from `connectors/sources.json` whose `trades` include the trade and whose `jurisdiction` matches (or is `US`). The trade page in `trades/` lists the signals that matter.
 4. Only sources with `status: "active"` have a connector in this kit. For each matching source:
    * `active`: run its connector (see `connectors/README.md`). It reads public endpoints only and prints `outbranch.trade_signal.v0` JSON.
+   * `restricted`: the publisher limits how the data may be used (see `use_restriction`). Do not use it for leads, do not query it yourself for prospecting, and tell the user why.
    * `planned`: say there is no connector yet, give the user the public `url` so they can look themselves, and do not build leads from it in this run.
    * If no matching source is `active`, say so and stop. A truthful "nothing yet" beats an invented lead.
 5. Check the output: `python3 tools/validate.py <file>`.

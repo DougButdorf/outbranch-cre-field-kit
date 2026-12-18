@@ -63,6 +63,18 @@ class ValidateTest(unittest.TestCase):
                 mod = ROOT / "connectors" / s["id"].split(".")[0] / (s["id"].split(".", 1)[1] + ".py")
                 self.assertTrue(mod.exists(), f"{s['id']} is active but {mod} is missing")
 
+    def test_rejects_real_signal_from_restricted_source(self):
+        """Cached or exported cooling-tower signals must not pass any boundary (Lando, 2026-12-18)."""
+        sig = copy.deepcopy(self.examples[0])
+        sig["synthetic"] = False
+        sig["signal_id"] = "us_ny.doh_cooling_towers:30"
+        sig["receipt"]["source_id"] = "us_ny.doh_cooling_towers"
+        sig["receipt"]["redistribution"] = "to_verify"
+        errs = " ".join(validate.check_signal(sig, self.ids))
+        self.assertIn("restricted", errs)
+        sig["synthetic"] = True
+        self.assertNotIn("restricted", " ".join(validate.check_signal(sig, self.ids)))
+
     def test_schema_file_is_valid_json_and_lists_required_fields(self):
         schema = json.loads((ROOT / "schema/trade_signal.v0.schema.json").read_text())
         for k in ("why_now", "observed", "inferred", "next_step", "receipt"):

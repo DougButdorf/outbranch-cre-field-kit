@@ -11,6 +11,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+RESTRICTED_NY = {"us_ny.doh_cooling_towers"}
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -85,9 +86,51 @@ class UsNyConnectorsTest(unittest.TestCase):
             self.assertEqual(mod.TRADES, entry["trades"])
             self.assertEqual(mod.COUNTY_RESOLUTION, entry["county_resolution"])
             self.assertTrue(isinstance(entry.get("notes"), str) and entry["notes"].strip())
-            self.assertEqual(entry["status"], "active")
-            self.assertEqual(entry["redistribution"], "verified")
             self.assertIn("77gx-ii52", entry["terms_url"])
+            if sid in RESTRICTED_NY:
+                self.assertEqual(entry["status"], "restricted")
+                self.assertEqual(entry["redistribution"], "to_verify")
+            else:
+                self.assertEqual(entry["status"], "active")
+                self.assertEqual(entry["redistribution"], "verified")
+
+    def test_cooling_towers_stay_restricted_regression(self):
+        """Lando, 2026-12-18: NYSDOH limits the cooling tower data to statistical reporting and analysis.
+        Changing this needs written clarification from NYSDOH, not a test edit."""
+        from connectors import _common
+        sid = "us_ny.doh_cooling_towers"
+        entry = {s["id"]: s for s in self.sources["sources"]}[sid]
+        self.assertEqual(entry["status"], "restricted")
+        self.assertEqual(entry["redistribution"], "to_verify")
+        self.assertIn("statistical reporting and analysis only", entry["use_restriction"]["text"])
+        self.assertIn("24a4-muw7", entry["use_restriction"]["source"])
+        # No real signal can be built from it.
+        with self.assertRaises(_common.RestrictedSourceError):
+            _common.build_signal(
+                source_id=sid, record_id="X", jurisdiction="US-NY", trades=["water_treatment"],
+                signal_type="cooling_tower_registered", event_date=None, why_now="w", observed=["o"],
+                demand="d", basis="b", confidence="low", next_step="n",
+                receipt=_common.build_receipt(source_id=sid, source_url=entry["url"], record_id="X",
+                                              raw_row={"equipment_id": "X"}, retrieved_at=FIXED_TS),
+            )
+        # The CLI refuses and prints nothing on stdout.
+        import subprocess, sys as _sys
+        proc = subprocess.run([_sys.executable, "-B", "-m", "connectors.us_ny.doh_cooling_towers", "--limit", "1"],
+                              cwd=ROOT, capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 3)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("restricted", proc.stderr)
+
+    def test_receipt_redistribution_cannot_be_overridden(self):
+        from connectors import _common
+        import inspect
+        self.assertNotIn("redistribution", inspect.signature(_common.build_receipt).parameters)
+        with self.assertRaises(TypeError):
+            _common.build_receipt(source_id="us_ny.doh_cooling_towers", source_url="u", record_id="X",
+                                  raw_row={}, retrieved_at=FIXED_TS, redistribution="verified")
+        r = _common.build_receipt(source_id="us_ny.doh_cooling_towers", source_url="u", record_id="X",
+                                  raw_row={}, retrieved_at=FIXED_TS)
+        self.assertEqual(r["redistribution"], "to_verify")
 
     def test_tiger_polygons_and_zcta_data_match_62_ny_counties(self):
         ny = next(m for m in self.markets["markets"] if m["jurisdiction"] == "US-NY")

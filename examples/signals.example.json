@@ -1,7 +1,7 @@
 [
   {
     "schema_version": "outbranch.trade_signal.v0",
-    "signal_id": "us_ny.doh_cooling_towers:SYN-0001",
+    "signal_id": "us_ny.dec_air_permits_title_v:SYN-0001",
     "synthetic": true,
     "jurisdiction": "US-NY",
     "county": "Onondaga",
@@ -9,32 +9,32 @@
     "address": "100 Example St",
     "geo": null,
     "trades": [
-      "hvac_mep",
-      "water_treatment"
+      "hvac_mep"
     ],
-    "signal_type": "cooling_tower_registered",
-    "event_date": "2026-12-01",
-    "why_now": "Synthetic: the registry lists this cooling tower with status Sample_Required as of 2026-12-01.",
+    "signal_type": "air_permit_issued",
+    "event_date": "2026-11-02",
+    "why_now": "Synthetic: a Title V air permit for this facility was issued on 2026-11-02.",
     "observed": [
-      "Registered, in-service cooling tower at this address (synthetic)",
-      "Registry status Sample_Required, last updated 2026-12-01 (synthetic)"
+      "Title V facility air permit (synthetic)",
+      "Issue date 2026-11-02 (synthetic)",
+      "Link to the permit text (synthetic)"
     ],
     "inferred": {
-      "demand": "Legionella sampling or water treatment service",
-      "basis": "The registry itself flags that a sample is required. A missing value alone would not show overdue sampling.",
-      "confidence": "medium"
+      "demand": "Service on permitted combustion equipment such as boilers or generators",
+      "basis": "Title V permits cover large combustion sources. Read the permit text before claiming any specific equipment.",
+      "confidence": "low"
     },
-    "next_step": "Confirm with the facility manager who handles tower sampling and treatment today.",
+    "next_step": "Read the permit text for the listed equipment, then ask the facility who services it.",
     "caveat": "demand signal, not a confirmed buyer",
     "media": [],
     "receipt": {
-      "source_id": "us_ny.doh_cooling_towers",
-      "source_url": "https://health.data.ny.gov/resource/24a4-muw7.json",
+      "source_id": "us_ny.dec_air_permits_title_v",
+      "source_url": "https://data.ny.gov/resource/4n3a-en4b.json",
       "record_url": null,
       "record_id": "SYN-0001",
       "retrieved_at": "2026-12-18T00:00:00+00:00",
       "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-      "redistribution": "to_verify"
+      "redistribution": "verified"
     }
   },
   {
@@ -71,7 +71,7 @@
       "record_id": "SYN-0002",
       "retrieved_at": "2026-12-18T00:00:00+00:00",
       "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-      "redistribution": "to_verify"
+      "redistribution": "verified"
     }
   }
 ]

@@ -11,11 +11,10 @@ The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no accoun
 - "I run a mechanical contracting shop in Syracuse. Which permitted facilities within an hour of us might need boiler or chiller work?"
 
 ## What to look for (signals)
-Two air permit sources and the cooling tower registry carry this trade's tag. An air permit is the strongest of them, because it names permitted equipment. None of the three says service work is due.
+Two air permit sources carry this trade's tag. An air permit names permitted equipment, but neither source says service work is due. The NYS cooling tower registry is not used: its publisher restricts it to statistical reporting and analysis (see the [water treatment page](water-treatment.md)).
 
 - **Checked recipe.** A state facility air permit may indicate combustion or process equipment on site that needs service. The connector emits each permit with its issue date and a link to the permit text. Read the permit before claiming any specific equipment. Source: `us_ny.dec_air_permits_state`.
 - **Checked recipe.** A Title V air permit may indicate large combustion equipment that is serviced on contract. The same rule applies: read the permit text first. Source: `us_ny.dec_air_permits_title_v`.
-- **Rule.** A cooling tower's water compliance status does not establish a mechanical problem. Tower records carry this tag, but a tower signal supports water-treatment outreach, not a repair claim. Source: `us_ny.doh_cooling_towers`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
 
 ## Sources
@@ -24,7 +23,6 @@ Two air permit sources and the cooling tower registry carry this trade's tag. An
 |---|---|---|---|---|---|---|
 | `us_ny.dec_air_permits_state` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/2wgt-bc53.json | State facility air permits (boilers, generators) | `active` | `zcta_single_county` | `to_verify` |
 | `us_ny.dec_air_permits_title_v` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/4n3a-en4b.json | Title V air permits (large combustion equipment) | `active` | `tiger_county_polygon` | `to_verify` |
-| `us_ny.doh_cooling_towers` | NYS Department of Health | https://health.data.ny.gov/resource/24a4-muw7.json | Registered cooling towers, sampling and compliance status | `active` | `source_county_field` | `to_verify` |
 | `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one. Records that cannot be resolved are left out of county-filtered results.
@@ -106,7 +104,6 @@ Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`.
 
 - `us_ny.dec_air_permits_state`: 538 signals in 52 of the 57 counties. Priority counties: Clinton 10, Essex 2, Franklin 3, Onondaga 8, Oswego 4, Cayuga 0, Madison 5, Cortland 4. Thin, fewer than three: Allegany, Cayuga, Chenango, Essex, Hamilton, Livingston, Ontario, Otsego, Schoharie, Tioga, Tompkins, Yates (12 counties).
 - `us_ny.dec_air_permits_title_v`: 217 signals in 47 of the 57 counties. Priority counties: Clinton 1, Essex 1, Franklin 1, Onondaga 11, Oswego 5, Cayuga 2, Madison 1, Cortland 1. Thin, fewer than three: 35 of the 57 counties.
-- `us_ny.doh_cooling_towers`: 4,404 signals in 56 of the 57 counties. Priority counties: Clinton 22, Essex 6, Franklin 5, Onondaga 442, Oswego 49, Cayuga 37, Madison 45, Cortland 33. Thin, fewer than three: Greene, Hamilton, Schoharie, Schuyler, Washington (5 counties).
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.
 - Other states: planned. The connector interface is the same everywhere, but no other state has connectors yet.
 - The two permit sources are thin in many counties. Title V permits exist mainly where large plants are. A thin county here is a fact about the source, not a missed lead.
@@ -130,7 +127,6 @@ Run these from the root of a clone of github.com/DougButdorf/outbranch-cre-field
 ```bash
 python3 -m connectors.us_ny.dec_air_permits_state --county Clinton --limit 20
 python3 -m connectors.us_ny.dec_air_permits_title_v --county Onondaga --limit 20
-python3 -m connectors.us_ny.doh_cooling_towers --county Onondaga --limit 20
 ```
 
 Save the output to a file and check it with `python3 tools/validate.py my-signals.json`. Run the kit's tests with `python3 -m unittest discover -s tests -v`.

@@ -17,12 +17,17 @@
         "water_treatment"
       ],
       "signal": "Registered cooling towers, sampling and compliance status",
-      "status": "active",
-      "redistribution": "verified",
+      "status": "restricted",
+      "redistribution": "to_verify",
       "county_resolution": "source_county_field",
       "notes": "Uses upstream county column directly; excludes Decommissioned and Out of Service towers by default (include_inactive=False) as well as NYC boroughs and rows without a resolved county.",
       "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
-      "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
+      "use_restriction": {
+        "text": "Researchers agree to: use the data for statistical reporting and analysis only.",
+        "source": "https://health.data.ny.gov/api/views/24a4-muw7/files/e555307f-e787-4171-b920-39bf56985644?download=true&filename=NYSDOH_COOLING_TOWER_OVERVIEW.pdf",
+        "effect": "Not used for commercial prospecting, exports or lead-generation examples (any trade, including water treatment and HVAC) pending written clarification from NYSDOH. The connector refuses to emit non-synthetic signals.",
+        "recorded": "2026-12-18"
+      }
     },
     {
       "id": "us_ny.dec_bulk_storage",
