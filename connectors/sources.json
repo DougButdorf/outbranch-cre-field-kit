@@ -1,7 +1,7 @@
 {
   "schema_version": "outbranch.sources.v0",
   "updated": "2026-12-18",
-  "note": "Catalog of free public sources an agent can use to find demand signals for trade service companies. status: 'planned' sources have no connector yet. redistribution 'to_verify' means reuse terms have not been checked; do not redistribute derived data from that source until they are.",
+  "note": "Catalog of free public sources an agent can use to find demand signals for trade service companies. status: 'available' has a connector in connectors/, 'planned' has no connector yet. redistribution 'to_verify' means reuse terms have not been checked; do not redistribute derived data from that source until they are.",
   "sources": [
     {
       "id": "us_ny.doh_cooling_towers",
@@ -15,7 +15,7 @@
         "water_treatment"
       ],
       "signal": "Registered cooling towers, sampling and compliance status",
-      "status": "planned",
+      "status": "available",
       "redistribution": "to_verify"
     },
     {
@@ -29,7 +29,7 @@
         "environmental_mep"
       ],
       "signal": "Active petroleum and chemical bulk storage facilities",
-      "status": "planned",
+      "status": "available",
       "redistribution": "to_verify"
     },
     {
@@ -43,7 +43,7 @@
         "hvac_mep"
       ],
       "signal": "State facility air permits (boilers, generators)",
-      "status": "planned",
+      "status": "available",
       "redistribution": "to_verify"
     },
     {
@@ -57,7 +57,7 @@
         "hvac_mep"
       ],
       "signal": "Title V air permits (large combustion equipment)",
-      "status": "planned",
+      "status": "available",
       "redistribution": "to_verify"
     },
     {
@@ -72,7 +72,7 @@
         "roofing"
       ],
       "signal": "Non-residential solar installs with install date and size",
-      "status": "planned",
+      "status": "available",
       "redistribution": "to_verify"
     },
     {
@@ -86,7 +86,7 @@
         "elevator_services"
       ],
       "signal": "Licensed elevator contractors (market map, not buyers)",
-      "status": "planned",
+      "status": "available",
       "redistribution": "to_verify"
     },
     {
