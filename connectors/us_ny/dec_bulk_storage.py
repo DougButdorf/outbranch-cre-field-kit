@@ -67,7 +67,8 @@ def normalize_row(
     facility_name = clean_text(row.get("program_facility_name"))
     site_status = clean_text(row.get("site_status_name"))
     site_type = clean_text(row.get("site_type_name"))
-    cap_gal = clean_float(row.get("capacity_in_gallons"))
+    # Capacity is deliberately omitted (Lando, 2026-12-18): rows are per tank and
+    # material, so neither one row nor a sum is a reliable facility capacity.
 
     status_lower = (site_status or "").lower()
     signal_type = (
@@ -87,10 +88,13 @@ def normalize_row(
         observed.append(f"Site status: {site_status}")
     if site_type:
         observed.append(f"Site type: {site_type}")
-    if cap_gal is not None and cap_gal > 0:
-        observed.append(f"Recorded storage capacity: {int(cap_gal):,} gallons")
     if zip_code:
         observed.append(f"Recorded ZIP code: {zip_code}")
+    observed.append(
+        "Dataset granularity: NYS DEC pteg-c78n lists one row per tank; this signal "
+        "deduplicates by program record and hashes the first matching row. Check "
+        "record_url for all tanks at this facility."
+    )
 
     receipt = build_receipt(
         source_id=SOURCE_ID,

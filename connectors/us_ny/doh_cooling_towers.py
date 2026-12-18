@@ -40,6 +40,13 @@ SIGNAL_TYPE = "cooling_tower_registered"
 SUPPORTS_COUNTY_FILTER = True
 COUNTY_RESOLUTION = "source_county_field"
 
+INACTIVE_CT_STATUSES = frozenset({"decommissioned", "out of service"})
+ACTION_CT_STATUSES = frozenset({
+    "sample_required",
+    "disinfection required",
+    "missing legionella result",
+})
+
 
 def normalize_row(
     row: dict[str, Any],
@@ -61,7 +68,9 @@ def normalize_row(
     comp_lower = (raw_comp or "").lower()
     is_non_compliant = "non" in comp_lower
     ct_status = clean_text(row.get("ct_status"))
-    sample_required = "sample_required" in (ct_status or "").lower()
+    ct_status_lower = (ct_status or "").lower()
+    is_inactive = ct_status_lower in INACTIVE_CT_STATUSES
+    is_action_status = ct_status_lower in ACTION_CT_STATUSES
 
     # NYS DOH's live dataset spells `legionellla` with 3 Ls; support both spellings.
     last_sample_date = clean_date(
@@ -72,13 +81,13 @@ def normalize_row(
     last_sampled_days = clean_text(row.get("last_sampled_days"))
     op_duration = clean_text(row.get("equipment_tower_operation_duration"))
 
-    status_label = raw_comp or ct_status
-    if (is_non_compliant or sample_required) and last_sample_date:
+    status_label = ct_status if is_action_status else (raw_comp or ct_status)
+    if not is_inactive and (is_non_compliant or is_action_status) and last_sample_date:
         why_now = (
             f"NYS DOH lists cooling tower {equipment_id} as {status_label} "
             f"with last Legionella sample on {last_sample_date}."
         )
-    elif is_non_compliant or sample_required:
+    elif not is_inactive and (is_non_compliant or is_action_status):
         why_now = (
             f"NYS DOH lists cooling tower {equipment_id} as {status_label} "
             f"with no Legionella sample date recorded in this dataset."
@@ -110,7 +119,7 @@ def normalize_row(
     if zip_code:
         observed.append(f"Recorded ZIP code: {zip_code}")
 
-    confidence = "medium" if (is_non_compliant or sample_required) else "low"
+    confidence = "medium" if (not is_inactive and (is_non_compliant or is_action_status)) else "low"
     receipt = build_receipt(
         source_id=SOURCE_ID,
         source_url=SOURCE_URL,
@@ -155,6 +164,7 @@ def fetch(
     limit: int = 100,
     *,
     include_nyc: bool = False,
+    include_inactive: bool = False,
     page_size: int = 1000,
     fetcher: Callable[..., Any] = fetch_json,
     retrieved_at: str | None = None,
@@ -169,7 +179,16 @@ def fetch(
     if target_county and not include_nyc and target_county in NYC_COUNTIES:
         return
 
-    where = ny_county_where(target_county, include_nyc=include_nyc)
+    clauses: list[str] = []
+    if not include_inactive:
+        clauses.append(
+            "(ct_status IS NULL OR ct_status NOT IN ('Decommissioned','Out of Service'))"
+        )
+    c_where = ny_county_where(target_county, include_nyc=include_nyc)
+    if c_where:
+        clauses.append(c_where)
+    where = " AND ".join(clauses) if clauses else None
+
     ts = retrieved_at or utcnow_iso()
     seen_ids: set[str] = set()
     emitted = 0
@@ -181,6 +200,10 @@ def fetch(
         page_size=effective_page,
         fetcher=fetcher,
     ):
+        if not include_inactive:
+            ct_status_raw = (clean_text(row.get("ct_status")) or "").lower()
+            if ct_status_raw in INACTIVE_CT_STATUSES:
+                continue
         sig = normalize_row(row, retrieved_at=ts, synthetic=synthetic)
         if sig is None:
             continue
