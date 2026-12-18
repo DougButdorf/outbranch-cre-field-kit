@@ -2,7 +2,7 @@
 
 > Open, standard-library Python kit for building evidence-backed lead generators for commercial trade service companies (HVAC, water treatment, elevator, roofing, solar, environmental) from free public records. Every lead has a dated trigger, a verifiable receipt, observed facts kept apart from inferred demand, and a verification step. Focus market: New York State outside New York City (57 counties). Designed for nationwide expansion.
 
-Status: preview. No license chosen yet. Signals are demand signals, not confirmed buyers.
+Status: preview. License: Apache-2.0 (code and schemas). Signals are demand signals, not confirmed buyers.
 
 ## Start here
 - [README](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/README.md): what the kit does and where it works

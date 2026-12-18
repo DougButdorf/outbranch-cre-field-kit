@@ -4,7 +4,7 @@ Build evidence-backed trade-service lead generators with public records. Startin
 
 For HVAC, water treatment, elevator, roofing, solar, environmental and other commercial service companies, and for the AI agents their owners ask to "get me leads" or "build me a lead generator". Python 3.10+, standard library only, no account, no key, no tracking.
 
-**Status: preview.** The schema, source catalog and coverage map are in place. Public NY connectors are being added next. No license has been chosen yet (see [issue #4](https://github.com/DougButdorf/outbranch-cre-field-kit/issues/4)), so treat this as read-only until one is.
+**Status: preview.** The schema, source catalog and coverage map are in place. Public NY connectors are being added next. Licensed under [Apache-2.0](LICENSE), code and schemas alike. The license covers this repository only; public source data keeps its own terms (see `redistribution` in the source catalog).
 
 ## What every lead answers
 
