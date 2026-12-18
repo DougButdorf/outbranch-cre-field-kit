@@ -1,6 +1,7 @@
 # Post-construction cleaning leads in New York State outside New York City
 
-**Status:** draft page, refreshed 2026-12-18 against main at commit `40ff1a1`. This trade has no source in the launch market. The catalog lists one permit dataset, for Chicago, as an engineering reference only. It is the unsupported control case for the blind-run test set.
+<!-- outbranch:status us_il.chicago_building_permits -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_il.chicago_building_permits` is `reference_only` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers post-construction cleaning (trade id `post_construction_cleaning`).
 
@@ -17,18 +18,16 @@ The catalog has no New York building-permit source, so the usual trigger for thi
 - **Unchecked recipe.** An issued permit for renovation or new construction may indicate cleaning work once the job reaches completion. This cannot be checked until a New York permit source exists. Source: `us_il.chicago_building_permits`.
 - **Rule.** The federal source maps no industry code to this trade. Janitorial contracts are filed under `general`, because janitorial work is not post-construction cleaning. Source: `us_federal.usaspending_awards`.
 
-## Sources
+<!-- outbranch:sources us_il.chicago_building_permits -->## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
 | `us_il.chicago_building_permits` | City of Chicago | https://data.cityofchicago.org/resource/ydr8-5enu.json | Issued building permits with work descriptions | `reference_only` | `not applicable` | `to_verify` |
 
-- County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one. Records that cannot be resolved are left out of county-filtered results.
-- `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it. Do not redistribute derived data from these sources until the terms are verified.
+- County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one.
+- `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it.
 - `verified` means the reuse terms were checked and allow republishing published factual records. `restricted` means the terms limit the use itself, and the kit does not prospect from that source.
-- SAM.gov is listed in the catalog but is on hold (`planned`). Open federal bids are not read by this kit today.
-
-No federal source is tagged for this trade. A run of 200 federal awards for Onondaga County on 2026-12-18 returned nothing for it.
+<!-- /outbranch:sources -->
 
 ## Example opportunity
 

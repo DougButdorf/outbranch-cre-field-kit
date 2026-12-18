@@ -1,6 +1,7 @@
 # Commercial HVAC and mechanical leads in New York State outside New York City
 
-**Status:** draft page, refreshed 2026-12-18 against main at commit `40ff1a1`. The two air permit connectors are active and were run for this page. Its reuse terms are recorded as `verified` in the catalog (published factual records). The inferences remain recipes, not validated predictions.
+<!-- outbranch:status us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v us_federal.usaspending_awards -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.dec_air_permits_state` is `active` with reuse terms `verified`; `us_ny.dec_air_permits_title_v` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers commercial HVAC and mechanical (trade id `hvac_mep`).
 
@@ -17,7 +18,7 @@ Two air permit sources signal this trade. An air permit is a strong record becau
 - **Checked recipe.** A Title V air permit may indicate large combustion equipment that is serviced on contract. The same rule applies: read the permit text first. Source: `us_ny.dec_air_permits_title_v`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
 
-## Sources
+<!-- outbranch:sources us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v us_federal.usaspending_awards -->## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
@@ -25,12 +26,10 @@ Two air permit sources signal this trade. An air permit is a strong record becau
 | `us_ny.dec_air_permits_title_v` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/4n3a-en4b.json | Title V air permits (large combustion equipment) | `active` | `tiger_county_polygon` | `verified` |
 | `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
 
-- County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one. Records that cannot be resolved are left out of county-filtered results.
-- `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it. Do not redistribute derived data from these sources until the terms are verified.
+- County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one.
+- `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it.
 - `verified` means the reuse terms were checked and allow republishing published factual records. `restricted` means the terms limit the use itself, and the kit does not prospect from that source.
-- SAM.gov is listed in the catalog but is on hold (`planned`). Open federal bids are not read by this kit today.
-
-A run for Onondaga County on 2026-12-18 (`python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 200`) returned 200 federal trade contracts (the run limit) with a period-of-performance end date, mapped to trades by NAICS code: `hvac_mep` 80, `water_treatment` 80, `solar_electrical` 56, `elevator_services` 32, `environmental_mep` 17, `roofing` 15.
+<!-- /outbranch:sources -->
 
 - The catalog also tags `us_ny.doh_cooling_towers` for this trade, but that source is restricted to statistical reporting and analysis. This page does not use it. See the [water treatment page](water-treatment.md).
 
@@ -42,9 +41,9 @@ The worked example below returns one real signal. Read it through the kit's four
 - How confident: `observed` lists what the record states. `inferred` holds the connector's standing reasoning, with a confidence label and no probability.
 - What next: the connector's standing verification step.
 
-## Worked example from a real run
+<!-- outbranch:example source=us_ny.dec_air_permits_state county=Clinton prompt="Get me leads for a commercial HVAC and mechanical company in Clinton County, New York." -->## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `40ff1a1`, with no account or key.
+Run on 2026-12-18 against main at commit `4902af1`, with no account or key.
 
 Prompt the operator gave: "Get me leads for a commercial HVAC and mechanical company in Clinton County, New York."
 
@@ -52,7 +51,7 @@ Command:
 
     python3 -m connectors.us_ny.dec_air_permits_state --county Clinton --limit 1
 
-Output, as printed. The catalog records this source's reuse terms as `verified` (published factual records). Phone numbers and personal contact details stay off this page either way.
+Output, as printed. The catalog records this source's reuse terms as `verified` (published factual records). Phone numbers and email addresses are removed before printing.
 
 ```json
 [
@@ -95,7 +94,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
       "source_url": "https://data.ny.gov/resource/2wgt-bc53.json",
       "record_url": "https://data.ny.gov/resource/2wgt-bc53.json?permit_id=5-0913-00116%2F00002",
       "record_id": "5-0913-00116/00002",
-      "retrieved_at": "2026-12-18T18:27:01.872293+00:00",
+      "retrieved_at": "2026-12-18T18:34:41.058119+00:00",
       "content_sha256": "3aa04e0d882b871b8733693bf2be30a1485b097c38c6823cb9ac2dfa45829af8",
       "redistribution": "verified"
     }
@@ -104,12 +103,18 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
 ```
 
 Receipt check, same day: the record URL returned HTTP 200 with 1 row; the SHA-256 recomputed from the first row matched `content_sha256`; its `permit_id` matched `record_id`.
+<!-- /outbranch:example -->
 
 ## Coverage
 Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`. A county counts as thin for a trade when a run returns fewer than three signals.
 
-- `us_ny.dec_air_permits_state`: 538 signals in 52 of the 57 counties. Priority counties: Clinton 10, Essex 2, Franklin 3, Onondaga 8, Oswego 4, Cayuga 0, Madison 5, Cortland 4. Thin, fewer than three: Allegany, Cayuga, Chenango, Essex, Hamilton, Livingston, Ontario, Otsego, Schoharie, Tioga, Tompkins, Yates (12 counties).
-- `us_ny.dec_air_permits_title_v`: 217 signals in 47 of the 57 counties. Priority counties: Clinton 1, Essex 1, Franklin 1, Onondaga 11, Oswego 5, Cayuga 2, Madison 1, Cortland 1. Thin, fewer than three: 35 of the 57 counties.
+<!-- outbranch:coverage us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v -->## Coverage
+
+Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`. A county counts as thin for a trade when a run returns fewer than 3 signals.
+
+- `us_ny.dec_air_permits_state`: 538 signals in 52 of the 57 counties. Priority counties: Clinton 10, Essex 2, Franklin 3, Onondaga 8, Oswego 4, Cayuga 0, Madison 5, Cortland 4. Thin, fewer than 3: Allegany, Cayuga, Chenango, Essex, Hamilton, Livingston, Ontario, Otsego, Schoharie, Tioga, Tompkins, Yates (12 counties).
+- `us_ny.dec_air_permits_title_v`: 217 signals in 47 of the 57 counties. Priority counties: Clinton 1, Essex 1, Franklin 1, Onondaga 11, Oswego 5, Cayuga 2, Madison 1, Cortland 1. Thin, fewer than 3: 35 of the 57 counties.
+<!-- /outbranch:coverage -->
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.
 - Other states: planned. The connector interface is the same everywhere, but no other state has connectors yet.
 - The two permit sources are thin in many counties. Title V permits exist mainly where large plants are. A thin county here is a fact about the source, not a missed lead.
