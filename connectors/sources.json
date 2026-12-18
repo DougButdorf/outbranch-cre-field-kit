@@ -18,7 +18,9 @@
       ],
       "signal": "Registered cooling towers, sampling and compliance status",
       "status": "active",
-      "redistribution": "to_verify"
+      "redistribution": "to_verify",
+      "county_resolution": "source_county_field",
+      "notes": "Uses upstream county column directly; rows without a resolved county or in NYC boroughs are excluded by default."
     },
     {
       "id": "us_ny.dec_bulk_storage",
@@ -34,7 +36,9 @@
       ],
       "signal": "Active petroleum and chemical bulk storage facilities",
       "status": "active",
-      "redistribution": "to_verify"
+      "redistribution": "to_verify",
+      "county_resolution": "source_county_field",
+      "notes": "Uses upstream county column directly; rows without a resolved county or in NYC boroughs are excluded by default."
     },
     {
       "id": "us_ny.dec_air_permits_state",
@@ -50,7 +54,9 @@
       ],
       "signal": "State facility air permits (boilers, generators)",
       "status": "active",
-      "redistribution": "to_verify"
+      "redistribution": "to_verify",
+      "county_resolution": "zcta_single_county",
+      "notes": "No upstream county or coordinate column. Resolves facility_zip only when its US Census 2020 ZCTA lies wholly inside one NY county (labeled zcta_single_county; Census ZCTAs approximate USPS ZIPs and are not verified facility locations). Cross-county, NYC, and unresolved rows are omitted by default."
     },
     {
       "id": "us_ny.dec_air_permits_title_v",
@@ -66,7 +72,9 @@
       ],
       "signal": "Title V air permits (large combustion equipment)",
       "status": "active",
-      "redistribution": "to_verify"
+      "redistribution": "to_verify",
+      "county_resolution": "tiger_county_polygon",
+      "notes": "No upstream county column. Places georeference point inside simplified US Census TIGER NY county polygons (tiger_county_polygon). NYC and unresolved rows are omitted by default."
     },
     {
       "id": "us_ny.nyserda_solar",
@@ -83,7 +91,9 @@
       ],
       "signal": "Non-residential solar installs with install date and size",
       "status": "active",
-      "redistribution": "to_verify"
+      "redistribution": "to_verify",
+      "county_resolution": "source_county_field",
+      "notes": "Uses upstream county column directly; rows without a resolved county or in NYC boroughs are excluded by default."
     },
     {
       "id": "us_ny.dol_elevator_contractors",
@@ -99,7 +109,9 @@
       ],
       "signal": "Licensed elevator contractors (market map, not buyers)",
       "status": "active",
-      "redistribution": "to_verify"
+      "redistribution": "to_verify",
+      "county_resolution": "zcta_single_county",
+      "notes": "No upstream county or coordinate column. Resolves NY zip_code only when its US Census 2020 ZCTA lies wholly inside one NY county (labeled zcta_single_county; Census ZCTAs approximate USPS ZIPs and are not verified facility locations). Cross-county, out-of-state, NYC, and unresolved rows are omitted by default."
     },
     {
       "id": "us_il.chicago_building_permits",

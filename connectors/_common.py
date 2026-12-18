@@ -337,6 +337,7 @@ def run_connector_cli(
     fetch_fn: Callable[..., Iterator[dict[str, Any]]],
     argv: list[str] | None = None,
     supports_county: bool = True,
+    county_note: str | None = None,
 ) -> int:
     """Dry-run-by-default CLI that prints a JSON array of signals to stdout."""
     parser = argparse.ArgumentParser(description=description)
@@ -346,7 +347,7 @@ def run_connector_cli(
         help=(
             "Optional NY county name filter (e.g. Onondaga)."
             if supports_county
-            else "Optional NY county name filter (note: this upstream table has no county column; passing --county returns [] rather than broadening statewide)."
+            else "Optional NY county name filter (not supported by this source; prints a note on stderr and returns [])."
         ),
     )
     parser.add_argument(
@@ -361,6 +362,14 @@ def run_connector_cli(
         help="Maximum signals to emit (default: 100).",
     )
     args = parser.parse_args(argv)
+    if args.county:
+        if not supports_county:
+            print(
+                f"note: {source_id} cannot filter by county; returning [].",
+                file=sys.stderr,
+            )
+        elif county_note:
+            print(f"note: {source_id}: {county_note}", file=sys.stderr)
     try:
         signals = list(
             fetch_fn(county=args.county, since=args.since, limit=args.limit)

@@ -2,8 +2,13 @@
 """Connector for NYS DOL Licensed Elevator Contractors (us_ny.dol_elevator_contractors).
 
 Reads public NY Open Data Socrata dataset ``jrac-r9vc`` without credentials.
-Note: this dataset maps licensed elevator service contractors (competitors or
-partners, not building-owner buyers) and carries no ``county`` column.
+This dataset maps licensed elevator service contractors (competitors or
+partners, not building-owner buyers) and carries no ``county`` column. NY
+``zip_code`` values are approximated to a county only when the US Census 2020
+ZCTA lies wholly within one NY county (``zcta_single_county`` — Census ZCTAs
+approximate USPS ZIP codes and are not verified facility locations). Cross-county,
+out-of-state, and unresolved ZIPs leave ``county`` null and are omitted from
+county-filtered and default non-NYC runs.
 Dry-run by default: prints an ``outbranch.trade_signal.v0`` JSON array to stdout.
 """
 
@@ -32,13 +37,24 @@ from connectors._common import (  # noqa: E402
     socrata_record_url,
     utcnow_iso,
 )
+from connectors.us_ny._geo import (  # noqa: E402
+    METHOD_ZCTA_SINGLE_COUNTY,
+    resolve_ny_county,
+)
 
 SOURCE_ID = "us_ny.dol_elevator_contractors"
 SOURCE_URL = "https://data.ny.gov/resource/jrac-r9vc.json"
+ID_FIELD = "license_number"
 JURISDICTION = "US-NY"
 TRADES = ["elevator_services"]
 SIGNAL_TYPE = "elevator_contractor_licensed"
-SUPPORTS_COUNTY_FILTER = False
+SUPPORTS_COUNTY_FILTER = True
+COUNTY_RESOLUTION = METHOD_ZCTA_SINGLE_COUNTY
+COUNTY_CLI_NOTE = (
+    "no upstream county column; approximating county from zip_code via "
+    "single-county US Census 2020 ZCTAs (zcta_single_county, not verified "
+    "facility locations) and omitting cross-county, out-of-state, or unresolved ZIPs."
+)
 
 
 def normalize_row(
@@ -59,7 +75,6 @@ def normalize_row(
     else:
         company = business or dba
 
-    county = normalize_county(row.get("county"))
     locality = clean_text(row.get("city"))
     address = clean_text(row.get("address"))
     state = clean_text(row.get("state"))
@@ -68,6 +83,14 @@ def normalize_row(
     status = clean_text(row.get("license_status"))
     issued_date = clean_date(row.get("issued_date"))
     exp_date = clean_date(row.get("expiration_date"))
+
+    ny_zip = zip_code if (not state or state.upper() == "NY") else None
+    county, method = resolve_ny_county(
+        row.get("county"),
+        zip_code=ny_zip,
+        allow_polygon=False,
+        allow_zcta=True,
+    )
 
     if issued_date and exp_date:
         why_now = (
@@ -100,12 +123,17 @@ def normalize_row(
         observed.append(f"Recorded state: {state}")
     if zip_code:
         observed.append(f"Recorded ZIP code: {zip_code}")
+    if county and method == METHOD_ZCTA_SINGLE_COUNTY:
+        observed.append(
+            f"County approximated from ZIP via US Census 2020 ZCTA "
+            f"({METHOD_ZCTA_SINGLE_COUNTY}, not a verified facility location): {county}"
+        )
 
     receipt = build_receipt(
         source_id=SOURCE_ID,
         source_url=SOURCE_URL,
         record_id=license_number,
-        record_url=socrata_record_url(SOURCE_URL, license_number=license_number),
+        record_url=socrata_record_url(SOURCE_URL, **{ID_FIELD: license_number}),
         raw_row=row,
         retrieved_at=retrieved_at,
     )
@@ -169,7 +197,7 @@ def fetch(
     ts = retrieved_at or utcnow_iso()
     seen_ids: set[str] = set()
     emitted = 0
-    effective_page = min(page_size, max(limit * 2, 50))
+    effective_page = page_size if target_county else min(page_size, max(limit * 2, 50))
 
     for row in iter_socrata_rows(
         SOURCE_URL,
@@ -180,7 +208,7 @@ def fetch(
         sig = normalize_row(row, retrieved_at=ts, synthetic=synthetic)
         if sig is None:
             continue
-        if not include_nyc and sig["county"] in NYC_COUNTIES:
+        if not include_nyc and (sig["county"] is None or sig["county"] in NYC_COUNTIES):
             continue
         if target_county and sig["county"] != target_county:
             continue
@@ -203,6 +231,7 @@ def main(argv: list[str] | None = None) -> int:
         fetch_fn=fetch,
         argv=argv,
         supports_county=SUPPORTS_COUNTY_FILTER,
+        county_note=COUNTY_CLI_NOTE,
     )
 
 

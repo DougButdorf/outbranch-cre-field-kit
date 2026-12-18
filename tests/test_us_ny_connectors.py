@@ -7,7 +7,7 @@ import io
 import json
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +18,7 @@ import validate  # noqa: E402
 from connectors import _common  # noqa: E402
 from connectors.us_ny import (  # noqa: E402
     CONNECTORS,
+    _geo,
     dec_air_permits_state,
     dec_air_permits_title_v,
     dec_bulk_storage,
@@ -53,7 +54,10 @@ class UsNyConnectorsTest(unittest.TestCase):
         self.assertEqual(validate.check_signal(sig, self.source_ids), [])
 
         allowed_root = set(self.schema["properties"].keys())
-        self.assertTrue(set(sig.keys()) <= allowed_root, f"extra root keys: {set(sig.keys()) - allowed_root}")
+        self.assertTrue(
+            set(sig.keys()) <= allowed_root,
+            f"extra root keys: {set(sig.keys()) - allowed_root}",
+        )
         self.assertTrue(set(self.schema["required"]) <= set(sig.keys()))
 
         allowed_inferred = set(self.schema["properties"]["inferred"]["properties"].keys())
@@ -76,9 +80,35 @@ class UsNyConnectorsTest(unittest.TestCase):
             entry = catalog_ny[sid]
             self.assertEqual(mod.SOURCE_ID, sid)
             self.assertEqual(mod.SOURCE_URL, entry["url"])
+            self.assertEqual(mod.ID_FIELD, entry["id_field"])
             self.assertEqual(mod.TRADES, entry["trades"])
+            self.assertEqual(mod.COUNTY_RESOLUTION, entry["county_resolution"])
+            self.assertTrue(isinstance(entry.get("notes"), str) and entry["notes"].strip())
             self.assertEqual(entry["status"], "active")
             self.assertEqual(entry["redistribution"], "to_verify")
+
+    def test_tiger_polygons_and_zcta_data_match_62_ny_counties(self):
+        ny = next(m for m in self.markets["markets"] if m["jurisdiction"] == "US-NY")
+        expected_62 = set(ny["counties"]) | set(ny["excluded"])
+
+        tiger_names = {c["name"] for c in _geo.load_tiger_counties()}
+        zcta_names = set(_geo.load_zcta_single_county().values())
+        self.assertEqual(tiger_names, expected_62)
+        self.assertTrue(zcta_names <= expected_62)
+
+        # Known points inside NY counties (non-NYC and NYC) and outside NY.
+        self.assertEqual(_geo.resolve_county_from_point(43.0481, -76.1474), "Onondaga")
+        self.assertEqual(_geo.resolve_county_from_point(44.6995, -73.4529), "Clinton")
+        self.assertEqual(_geo.resolve_county_from_point(44.6700, -74.9800), "St. Lawrence")
+        self.assertEqual(_geo.resolve_county_from_point(40.7580, -73.9855), "New York")
+        self.assertIsNone(_geo.resolve_county_from_point(41.8800, -87.6300))
+
+        # Single-county ZCTAs vs. cross-county NY ZCTAs (13027, 13104 span counties).
+        self.assertEqual(_geo.resolve_county_from_zcta("13202"), "Onondaga")
+        self.assertEqual(_geo.resolve_county_from_zcta("12901"), "Clinton")
+        self.assertEqual(_geo.resolve_county_from_zcta("10001"), "New York")
+        self.assertIsNone(_geo.resolve_county_from_zcta("13027"))
+        self.assertIsNone(_geo.resolve_county_from_zcta("13104"))
 
     def test_county_normalization_and_st_lawrence_where_variants(self):
         self.assertEqual(_common.normalize_county("ST LAWRENCE COUNTY"), "St. Lawrence")
@@ -125,6 +155,7 @@ class UsNyConnectorsTest(unittest.TestCase):
 
         def fake_fetcher(url, params=None):
             self.assertEqual(url, doh_cooling_towers.SOURCE_URL)
+            self.assertNotIn("$select", params or {})
             offset = int((params or {}).get("$offset", 0))
             idx = offset // 2
             return pages[idx] if idx < len(pages) else []
@@ -139,10 +170,13 @@ class UsNyConnectorsTest(unittest.TestCase):
                 synthetic=True,
             )
         )
-        self.assertEqual([s["signal_id"] for s in results], [
-            "us_ny.doh_cooling_towers:SYN-CT-0001",
-            "us_ny.doh_cooling_towers:SYN-CT-0002",
-        ])
+        self.assertEqual(
+            [s["signal_id"] for s in results],
+            [
+                "us_ny.doh_cooling_towers:SYN-CT-0001",
+                "us_ny.doh_cooling_towers:SYN-CT-0002",
+            ],
+        )
         self._assert_strict_signal(results[0], syn_non_comp)
         self._assert_strict_signal(results[1], syn_comp)
         self.assertEqual(results[0]["event_date"], "2026-06-01")
@@ -166,14 +200,18 @@ class UsNyConnectorsTest(unittest.TestCase):
                 synthetic=True,
             )
         )
-        self.assertEqual([s["signal_id"] for s in recent], ["us_ny.doh_cooling_towers:SYN-CT-0002"])
+        self.assertEqual(
+            [s["signal_id"] for s in recent], ["us_ny.doh_cooling_towers:SYN-CT-0002"]
+        )
 
         # Requesting an excluded NYC county without include_nyc yields [].
         nyc_only = list(
             doh_cooling_towers.fetch(
                 county="Kings",
                 limit=10,
-                fetcher=lambda *a, **k: self.fail("should not call network for excluded NYC county"),
+                fetcher=lambda *a, **k: self.fail(
+                    "should not call network for excluded NYC county"
+                ),
                 retrieved_at=FIXED_TS,
                 synthetic=True,
             )
@@ -216,82 +254,141 @@ class UsNyConnectorsTest(unittest.TestCase):
         self.assertEqual(sig["county"], "Onondaga")
         self.assertEqual(sig["geo"], {"lat": 43.05, "lon": -76.15})
         self.assertIsNone(sig["event_date"])
+        self.assertNotIn("$select", seen_params[0])
         self.assertIn("site_status_name='Active'", seen_params[0]["$where"])
-        self.assertIn("program_type=PBS", sig["receipt"]["record_url"])
-        self.assertIn("program_number=7-000001", sig["receipt"]["record_url"])
+        self.assertEqual(
+            sig["receipt"]["record_url"],
+            "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000001",
+        )
 
         # Undated dataset must return [] rather than fabricate dates when since is given.
         since_results = list(
             dec_bulk_storage.fetch(
                 since="2026-01-01",
-                fetcher=lambda *a, **k: self.fail("should not fetch undated table when since is set"),
+                fetcher=lambda *a, **k: self.fail(
+                    "should not fetch undated table when since is set"
+                ),
                 retrieved_at=FIXED_TS,
                 synthetic=True,
             )
         )
         self.assertEqual(since_results, [])
 
-    def test_dec_air_permits_state_and_title_v(self):
-        syn_state = {
+    def test_dec_air_permits_state_zcta_resolution_and_nyc_exclusion(self):
+        syn_onondaga = {
             "permit_id": "7-0000-00001/00001",
-            "facility_name": "EXAMPLE STATE FACILITY",
+            "facility_name": "EXAMPLE ONONDAGA FACILITY",
             "facility_location": "10 EXAMPLE RD",
-            "facility_city": "EXAMPLE TOWN",
-            "facility_zip": "13000",
+            "facility_city": "EXAMPLE CITY",
+            "facility_zip": "13202",
             "issue_date": "2026-05-10T00:00:00.000",
             "expiration_date": "2036-05-09T00:00:00.000",
             "url_to_permit_text": {"url": "https://example.invalid/permit-state.pdf"},
         }
-        syn_title_v = {
+        syn_nyc = {
+            "permit_id": "2-0000-00002/00001",
+            "facility_name": "EXAMPLE NYC FACILITY",
+            "facility_location": "20 EXAMPLE AVE",
+            "facility_city": "NEW YORK",
+            "facility_zip": "10001",
+            "issue_date": "2026-05-11T00:00:00.000",
+        }
+        syn_cross_county = {
+            "permit_id": "7-0000-00003/00001",
+            "facility_name": "EXAMPLE AMBIGUOUS ZIP FACILITY",
+            "facility_location": "30 EXAMPLE LN",
+            "facility_city": "EXAMPLE TOWN",
+            "facility_zip": "13027",  # Spans Onondaga/Oswego/Cayuga -> must stay None
+            "issue_date": "2026-05-12T00:00:00.000",
+        }
+        all_rows = [syn_onondaga, syn_nyc, syn_cross_county]
+
+        # Default non-NYC run excludes NYC (10001) AND ambiguous cross-county ZIP (13027).
+        non_nyc = list(
+            dec_air_permits_state.fetch(
+                limit=10,
+                fetcher=lambda url, params=None: all_rows if (params or {}).get("$offset", 0) == 0 else [],
+                retrieved_at=FIXED_TS,
+                synthetic=True,
+            )
+        )
+        self.assertEqual(len(non_nyc), 1)
+        sig = non_nyc[0]
+        self._assert_strict_signal(sig, syn_onondaga)
+        self.assertEqual(sig["county"], "Onondaga")
+        self.assertTrue(
+            any("zcta_single_county" in line and "not a verified facility location" in line for line in sig["observed"])
+        )
+
+        # County-filtered query finds only Onondaga, excluding ambiguous 13027.
+        onondaga_only = list(
+            dec_air_permits_state.fetch(
+                county="Onondaga",
+                limit=10,
+                fetcher=lambda url, params=None: all_rows if (params or {}).get("$offset", 0) == 0 else [],
+                retrieved_at=FIXED_TS,
+                synthetic=True,
+            )
+        )
+        self.assertEqual([s["signal_id"] for s in onondaga_only], ["us_ny.dec_air_permits_state:7-0000-00001/00001"])
+
+        # Direct normalize_row confirms cross-county ZCTA stays None (never guesses).
+        ambig = dec_air_permits_state.normalize_row(syn_cross_county, retrieved_at=FIXED_TS, synthetic=True)
+        self.assertIsNotNone(ambig)
+        self.assertIsNone(ambig["county"])
+
+    def test_dec_air_permits_title_v_tiger_polygon_and_nyc_exclusion(self):
+        syn_onondaga = {
             "permit_id": "7-0000-00002/00002",
             "facility_name": "EXAMPLE MAJOR PLANT",
             "facility_location": "20 EXAMPLE PKWY",
             "facility_city": "EXAMPLE CITY",
-            "facility_zip": "13001",
+            "facility_zip": "13202",
             "issue_date": "2025-07-25T00:00:00.000",
             "expiration_date": "2030-07-24T00:00:00.000",
             "url_to_permit_text": {"url": "https://example.invalid/permit-tv.pdf"},
-            "georeference": {"type": "Point", "coordinates": [-76.10, 43.10]},
+            "georeference": {"type": "Point", "coordinates": [-76.1474, 43.0481]},
         }
+        syn_nyc = {
+            "permit_id": "2-0000-00003/00001",
+            "facility_name": "EXAMPLE MANHATTAN PLANT",
+            "facility_location": "1 EXAMPLE PLAZA",
+            "facility_city": "NEW YORK",
+            "facility_zip": "10001",
+            "issue_date": "2025-08-01T00:00:00.000",
+            "georeference": {"type": "Point", "coordinates": [-73.9855, 40.7580]},
+        }
+        syn_no_geo = {
+            "permit_id": "7-0000-00004/00001",
+            "facility_name": "EXAMPLE NO GEO PLANT",
+            "facility_location": "40 EXAMPLE WAY",
+            "facility_city": "EXAMPLE CITY",
+            "facility_zip": "13202",  # Title V must use TIGER polygon only, not ZIP fallback
+            "issue_date": "2025-08-02T00:00:00.000",
+        }
+        rows = [syn_onondaga, syn_nyc, syn_no_geo]
 
-        state_res = list(
-            dec_air_permits_state.fetch(
-                limit=5,
-                fetcher=lambda url, params=None: [syn_state] if (params or {}).get("$offset", 0) == 0 else [],
-                retrieved_at=FIXED_TS,
-                synthetic=True,
-            )
-        )
-        self.assertEqual(len(state_res), 1)
-        self._assert_strict_signal(state_res[0], syn_state)
-        self.assertEqual(state_res[0]["event_date"], "2026-05-10")
-        self.assertIsNone(state_res[0]["county"])
-
-        # Passing county to a table with no county column returns [] rather than silently broadening.
-        county_filtered = list(
-            dec_air_permits_state.fetch(
-                county="Onondaga",
-                limit=5,
-                fetcher=lambda url, params=None: [syn_state] if (params or {}).get("$offset", 0) == 0 else [],
-                retrieved_at=FIXED_TS,
-                synthetic=True,
-            )
-        )
-        self.assertEqual(county_filtered, [])
-
-        tv_res = list(
+        res = list(
             dec_air_permits_title_v.fetch(
                 since="2025-01-01",
-                limit=5,
-                fetcher=lambda url, params=None: [syn_title_v] if (params or {}).get("$offset", 0) == 0 else [],
+                limit=10,
+                fetcher=lambda url, params=None: rows if (params or {}).get("$offset", 0) == 0 else [],
                 retrieved_at=FIXED_TS,
                 synthetic=True,
             )
         )
-        self.assertEqual(len(tv_res), 1)
-        self._assert_strict_signal(tv_res[0], syn_title_v)
-        self.assertEqual(tv_res[0]["geo"], {"lat": 43.10, "lon": -76.10})
-        self.assertIn("permit_id=7-0000-00002%2F00002", tv_res[0]["receipt"]["record_url"])
+        self.assertEqual(len(res), 1)
+        sig = res[0]
+        self._assert_strict_signal(sig, syn_onondaga)
+        self.assertEqual(sig["county"], "Onondaga")
+        self.assertEqual(sig["geo"], {"lat": 43.0481, "lon": -76.1474})
+        self.assertIn("permit_id=7-0000-00002%2F00002", sig["receipt"]["record_url"])
+        self.assertTrue(any("tiger_county_polygon" in line for line in sig["observed"]))
+
+        # Title V row without georeference keeps county=None (no ZIP guessing).
+        no_geo_sig = dec_air_permits_title_v.normalize_row(syn_no_geo, retrieved_at=FIXED_TS, synthetic=True)
+        self.assertIsNotNone(no_geo_sig)
+        self.assertIsNone(no_geo_sig["county"])
 
     def test_nyserda_solar_connector(self):
         syn_solar = {
@@ -336,8 +433,8 @@ class UsNyConnectorsTest(unittest.TestCase):
         self.assertIn("sector='Non-Residential'", captured[0]["$where"])
         self.assertIn("ST LAWRENCE", captured[0]["$where"])
 
-    def test_dol_elevator_contractors_connector_marks_market_map(self):
-        syn_contr = {
+    def test_dol_elevator_contractors_zcta_and_market_map(self):
+        syn_upstate = {
             "license_number": "SYN-ELEV-001",
             "license_type": "Elevator Contractor License",
             "business_name": "EXAMPLE VERTICAL TRANSIT LLC",
@@ -350,26 +447,69 @@ class UsNyConnectorsTest(unittest.TestCase):
             "expiration_date": "2028-02-10T00:00:00.000",
             "license_status": "Active",
         }
+        syn_nyc = {
+            "license_number": "SYN-ELEV-NYC",
+            "business_name": "EXAMPLE NYC ELEVATOR",
+            "city": "BROOKLYN",
+            "state": "NY",
+            "zip_code": "11201",
+            "license_status": "Active",
+        }
+        syn_out_of_state = {
+            "license_number": "SYN-ELEV-NJ",
+            "business_name": "EXAMPLE NJ ELEVATOR",
+            "city": "NEWARK",
+            "state": "NJ",
+            "zip_code": "07102",
+            "license_status": "Active",
+        }
+        rows = [syn_upstate, syn_nyc, syn_out_of_state]
         results = list(
             dol_elevator_contractors.fetch(
-                limit=5,
-                fetcher=lambda url, params=None: [syn_contr] if (params or {}).get("$offset", 0) == 0 else [],
+                limit=10,
+                fetcher=lambda url, params=None: rows if (params or {}).get("$offset", 0) == 0 else [],
                 retrieved_at=FIXED_TS,
                 synthetic=True,
             )
         )
         self.assertEqual(len(results), 1)
         sig = results[0]
-        self._assert_strict_signal(sig, syn_contr)
+        self._assert_strict_signal(sig, syn_upstate)
+        self.assertEqual(sig["county"], "Onondaga")
         self.assertEqual(sig["event_date"], "2026-02-10")
         self.assertIn("not a building buyer", sig["inferred"]["demand"].lower())
+        self.assertTrue(any("zcta_single_county" in line for line in sig["observed"]))
 
-    def test_cli_dry_run_and_bad_since_error(self):
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            code = doh_cooling_towers.main(["--limit", "0"])
+    def test_cli_dry_run_stderr_notes_and_bad_since_error(self):
+        out_buf = io.StringIO()
+        err_buf = io.StringIO()
+        with redirect_stdout(out_buf), redirect_stderr(err_buf):
+            code = dec_air_permits_state.main(["--county", "Onondaga", "--limit", "0"])
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(buf.getvalue()), [])
+        self.assertEqual(json.loads(out_buf.getvalue()), [])
+        self.assertIn("zcta_single_county", err_buf.getvalue())
+
+        out_buf2 = io.StringIO()
+        err_buf2 = io.StringIO()
+        with redirect_stdout(out_buf2), redirect_stderr(err_buf2):
+            code2 = dec_air_permits_title_v.main(["--county", "Onondaga", "--limit", "0"])
+        self.assertEqual(code2, 0)
+        self.assertEqual(json.loads(out_buf2.getvalue()), [])
+        self.assertIn("tiger_county_polygon", err_buf2.getvalue())
+
+        out_buf3 = io.StringIO()
+        err_buf3 = io.StringIO()
+        with redirect_stdout(out_buf3), redirect_stderr(err_buf3):
+            code3 = _common.run_connector_cli(
+                source_id="us_ny.test_no_county",
+                description="test",
+                fetch_fn=lambda **k: iter(()),
+                argv=["--county", "Onondaga", "--limit", "0"],
+                supports_county=False,
+            )
+        self.assertEqual(code3, 0)
+        self.assertEqual(json.loads(out_buf3.getvalue()), [])
+        self.assertIn("cannot filter by county", err_buf3.getvalue())
 
         with self.assertRaises(ValueError):
             list(doh_cooling_towers.fetch(since="not-a-date", limit=1))

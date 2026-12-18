@@ -33,10 +33,12 @@ from connectors._common import (  # noqa: E402
 
 SOURCE_ID = "us_ny.doh_cooling_towers"
 SOURCE_URL = "https://health.data.ny.gov/resource/24a4-muw7.json"
+ID_FIELD = "equipment_id"
 JURISDICTION = "US-NY"
 TRADES = ["hvac_mep", "water_treatment"]
 SIGNAL_TYPE = "cooling_tower_registered"
 SUPPORTS_COUNTY_FILTER = True
+COUNTY_RESOLUTION = "source_county_field"
 
 
 def normalize_row(
@@ -182,7 +184,7 @@ def fetch(
         sig = normalize_row(row, retrieved_at=ts, synthetic=synthetic)
         if sig is None:
             continue
-        if not include_nyc and sig["county"] in NYC_COUNTIES:
+        if not include_nyc and (sig["county"] is None or sig["county"] in NYC_COUNTIES):
             continue
         if target_county and sig["county"] != target_county:
             continue
