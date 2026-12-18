@@ -49,6 +49,20 @@ class ValidateTest(unittest.TestCase):
         self.assertIn("observed", errs)
         self.assertIn("content_sha256", errs)
 
+    def test_rejects_unknown_trade_and_status(self):
+        bad = copy.deepcopy(self.sources)
+        bad["sources"][0]["trades"] = ["made_up_trade"]
+        bad["sources"][0]["status"] = "live"
+        errs = " ".join(validate.check_catalog(bad, self.markets)[0])
+        self.assertIn("made_up_trade", errs)
+        self.assertIn("status", errs)
+
+    def test_nothing_is_active_until_a_connector_ships(self):
+        for s in self.sources["sources"]:
+            if s["status"] == "active":
+                mod = ROOT / "connectors" / s["id"].split(".")[0] / (s["id"].split(".", 1)[1] + ".py")
+                self.assertTrue(mod.exists(), f"{s['id']} is active but {mod} is missing")
+
     def test_schema_file_is_valid_json_and_lists_required_fields(self):
         schema = json.loads((ROOT / "schema/trade_signal.v0.schema.json").read_text())
         for k in ("why_now", "observed", "inferred", "next_step", "receipt"):

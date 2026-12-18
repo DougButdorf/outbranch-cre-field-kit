@@ -23,11 +23,11 @@ Every signal says it is a demand signal, not a confirmed buyer. A truthful "noth
     python3 tools/validate.py my-signals.json         # checks your own signals
     python3 -m unittest discover -s tests -v
 
-## Where it works
+## Where we're building
 
-[`coverage/markets.json`](coverage/markets.json) is the source of truth. Today:
+[`coverage/markets.json`](coverage/markets.json) shows where we build first; [`connectors/sources.json`](connectors/sources.json) `status` shows what actually runs today (`active`). Public connectors are being added now, so most sources are still `planned`.
 
-* **Focus:** New York State outside New York City, all 57 counties. Priority regions are the North Country (Clinton, Essex, Franklin) and Central New York (Onondaga, Oswego, Cayuga, Madison, Cortland).
+* **Focus:** New York State outside New York City, all 57 counties (New York City's five boroughs are excluded today). Priority regions are the North Country (Clinton, Essex, Franklin) and Central New York (Onondaga, Oswego, Cayuga, Madison, Cortland).
 * **Foundation:** US federal sources on the same interface.
 * **Planned:** every other state. The connector interface is the same everywhere, so a new state never breaks an agent already using the kit.
 
@@ -45,7 +45,7 @@ See [SKILL.md](SKILL.md) and [llms.txt](llms.txt).
 
 ## Outbranch Lead Engine
 
-This kit stays useful on its own. The hosted [Outbranch Lead Engine](https://cre.outbranch.net) adds proprietary enrichment, ranking, monitoring and delivery for a trade and territory, on the same terms for people and authorized agents. It is in build for the NY focus regions; nothing in this repo claims live coverage, validated accuracy or available exclusive territories.
+This kit stays useful on its own. The hosted [Outbranch Lead Engine](https://cre.outbranch.net) adds proprietary enrichment, ranking, monitoring and delivery for a trade and territory, on the same terms for people and authorized agents. It is in build for New York outside NYC and not available yet. Nothing in this repo claims live coverage, validated accuracy or available territories.
 
 ## Also here
 

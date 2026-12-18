@@ -81,8 +81,17 @@ def check_signal(sig, source_ids, where="signal"):
     return e
 
 
+STATUSES = ("active", "planned", "reference_only")
+
+
+def trade_ids():
+    text = (ROOT / "trades" / "README.md").read_text(encoding="utf-8")
+    return set(re.findall(r"^\| `([a-z][a-z0-9_]*)` \|", text, re.M))
+
+
 def check_catalog(sources, markets):
     e = []
+    known_trades = trade_ids()
     jurs = {m["jurisdiction"] for m in markets["markets"]}
     seen = set()
     for i, s in enumerate(sources["sources"]):
@@ -96,6 +105,15 @@ def check_catalog(sources, markets):
             e.append(f"sources.{sid}: redistribution must be verified or to_verify")
         if not s.get("trades"):
             e.append(f"sources.{sid}: list at least one trade")
+        for t in s.get("trades", []):
+            if t not in known_trades:
+                e.append(f"sources.{sid}: trade {t!r} is not listed in trades/README.md")
+        if s.get("status") not in STATUSES:
+            e.append(f"sources.{sid}: status must be one of {', '.join(STATUSES)}")
+        if "id_field" not in s:
+            e.append(f"sources.{sid}: id_field is required (null if unknown)")
+        if s.get("status") == "active" and not s.get("id_field"):
+            e.append(f"sources.{sid}: active sources need an id_field for record_url")
     for m in markets["markets"]:
         if m.get("coverage_tier") not in markets["tiers"]:
             e.append(f"markets.{m.get('jurisdiction')}: unknown coverage_tier")

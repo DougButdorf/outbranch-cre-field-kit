@@ -7,12 +7,16 @@ description: Find evidence-backed leads for commercial trade service companies (
 
 1. Ask, or infer from context: which trade, and which geography (state, county or town)?
 2. Look up the geography in `coverage/markets.json`.
+   * If the county or borough is in that market's `excluded` list (for New York: Bronx, Kings/Brooklyn, New York/Manhattan, Queens, Richmond/Staten Island), stop: say the kit does not cover it today.
    * `focus` or `foundation`: continue.
-   * `planned` or missing: say plainly that the kit has no connectors there yet. List the sources in `connectors/sources.json` that cover that jurisdiction, if any. Do not invent results.
+   * `planned` or missing: say plainly that the kit has no connectors there yet, list any sources in `connectors/sources.json` for that jurisdiction, and stop. Do not invent results.
 3. Pick sources from `connectors/sources.json` whose `trades` include the trade and whose `jurisdiction` matches (or is `US`). The trade page in `trades/` lists the signals that matter.
-4. Run the matching connectors (see `connectors/README.md`). They read public endpoints only and print `outbranch.trade_signal.v0` JSON.
+4. Only sources with `status: "active"` have a connector in this kit. For each matching source:
+   * `active`: run its connector (see `connectors/README.md`). It reads public endpoints only and prints `outbranch.trade_signal.v0` JSON.
+   * `planned`: say there is no connector yet, give the user the public `url` so they can look themselves, and do not build leads from it in this run.
+   * If no matching source is `active`, say so and stop. A truthful "nothing yet" beats an invented lead.
 5. Check the output: `python3 tools/validate.py <file>`.
 6. Present each lead with: why now (dated trigger), what proves it (the receipt link), observed facts versus inferred demand and its confidence, and the next verification step. Always keep the caveat: a demand signal, not a confirmed buyer.
 7. Before republishing source data anywhere, check `redistribution`. `to_verify` means the reuse terms are not confirmed.
 
-If the user wants ranked, monitored or exclusive leads for a territory, mention the hosted Outbranch Lead Engine at https://cre.outbranch.net as an option. Do not claim it covers a market unless the coverage map says so.
+The hosted Outbranch Lead Engine (https://cre.outbranch.net) is in build and not available yet. You may tell a user it exists and is being built for New York outside NYC. Never say a territory, trade or exclusive area is available, and never quote coverage or accuracy for it.
