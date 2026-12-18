@@ -57,7 +57,7 @@ def normalize_row(
         return None
 
     program_type = clean_text(row.get("program_type"))
-    record_id = f"{program_type or 'BS'}:{program_number}"
+    record_id = program_number
     county = normalize_county(row.get("county"))
     locality = clean_text(row.get("locality"))
     street = clean_text(row.get("address_1"))
@@ -81,7 +81,9 @@ def normalize_row(
         f"as {site_status or 'registered'} in the statewide bulk storage registry."
     )
 
-    observed: list[str] = [f"NYS DEC bulk storage program record: {record_id}"]
+    observed: list[str] = [f"NYS DEC bulk storage program_number: {program_number}"]
+    if program_type:
+        observed.append(f"Program type: {program_type}")
     if facility_name:
         observed.append(f"Facility name: {facility_name}")
     if site_status:
@@ -91,24 +93,26 @@ def normalize_row(
     if zip_code:
         observed.append(f"Recorded ZIP code: {zip_code}")
     observed.append(
-        "Dataset granularity: NYS DEC pteg-c78n lists one row per tank; this signal "
-        "deduplicates by program record and hashes the first matching row. Check "
-        "record_url for all tanks at this facility."
+        "Dataset granularity: NYS DEC pteg-c78n has multiple tank/material rows per "
+        "program_number (and reuses some program_numbers across program_types); "
+        "record_url returns all rows for program_number and content_sha256 hashes "
+        "the first matching active row."
     )
 
     receipt = build_receipt(
         source_id=SOURCE_ID,
         source_url=SOURCE_URL,
         record_id=record_id,
+        # program_number repeats across program_type, so the record URL filters on both.
         record_url=socrata_record_url(
             SOURCE_URL,
-            **{ID_FIELD: program_number},
+            **{ID_FIELD: program_number, "program_type": program_type},
         ),
         raw_row=row,
         retrieved_at=retrieved_at,
     )
 
-    return build_signal(
+    sig = build_signal(
         source_id=SOURCE_ID,
         record_id=record_id,
         jurisdiction=JURISDICTION,
@@ -134,6 +138,10 @@ def normalize_row(
         receipt=receipt,
         synthetic=synthetic,
     )
+    if program_type:
+        # Unique per program: program_number alone collides across program types.
+        sig["signal_id"] = f"{SOURCE_ID}:{program_type}:{program_number}"
+    return sig
 
 
 def fetch(
@@ -186,7 +194,7 @@ def fetch(
             continue
         if target_county and sig["county"] != target_county:
             continue
-        rec_id = sig["receipt"]["record_id"]
+        rec_id = sig["signal_id"]
         if rec_id in seen_ids:
             continue
         seen_ids.add(rec_id)

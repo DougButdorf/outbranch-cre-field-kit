@@ -142,7 +142,7 @@ def normalize_row(
         event_date=last_sample_date,
         why_now=why_now,
         observed=observed,
-        demand="Cooling tower water treatment, Legionella sampling, or HVAC mechanical maintenance",
+        demand="Cooling tower water treatment or Legionella sampling",
         basis=(
             "Registered New York cooling towers require recurring inspection, disinfection, "
             "and Legionella sampling under NYS DOH rules; non-compliant or sample-required "

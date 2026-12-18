@@ -89,6 +89,7 @@ class UsFederalConnectorsTest(unittest.TestCase):
     def test_naics_mapping_and_state_validation(self):
         self.assertEqual(_naics.trades_for_naics(["238220"]), ["hvac_mep", "water_treatment"])
         self.assertEqual(_naics.trades_for_naics(["238160", "238210"]), ["roofing", "solar_electrical"])
+        self.assertEqual(_naics.trades_for_naics(["561720"]), ["general"])
         self.assertEqual(_naics.trades_for_naics(["999999"]), ["general"])
         self.assertEqual(_naics.normalize_state("ny"), "NY")
         with self.assertRaises(ValueError):

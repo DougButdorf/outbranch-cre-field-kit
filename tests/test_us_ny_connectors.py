@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import subprocess
 import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -226,6 +227,7 @@ class UsNyConnectorsTest(unittest.TestCase):
         self._assert_strict_signal(results[1], syn_comp)
         self.assertEqual(results[0]["event_date"], "2026-06-01")
         self.assertEqual(results[0]["inferred"]["confidence"], "medium")
+        self.assertNotIn("hvac mechanical", results[0]["inferred"]["demand"].lower())
         self.assertEqual(results[1]["event_date"], "2026-11-15")
         self.assertEqual(results[1]["inferred"]["confidence"], "low")
         self.assertEqual(
@@ -368,6 +370,8 @@ class UsNyConnectorsTest(unittest.TestCase):
         sig = results[0]
         self._assert_strict_signal(sig, syn_row)
         self.assertEqual(sig["signal_id"], "us_ny.dec_bulk_storage:PBS:7-000001")
+        self.assertEqual(sig["receipt"]["record_id"], "7-000001")
+        self.assertEqual(sig["receipt"]["record_id"], "7-000001")
         self.assertEqual(sig["county"], "Onondaga")
         self.assertEqual(sig["geo"], {"lat": 43.05, "lon": -76.15})
         self.assertIsNone(sig["event_date"])
@@ -376,10 +380,10 @@ class UsNyConnectorsTest(unittest.TestCase):
         self.assertIn("site_status_name='Active'", seen_params[0]["$where"])
         self.assertEqual(
             sig["receipt"]["record_url"],
-            "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000001",
+            "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000001&program_type=PBS",
         )
         self.assertTrue(
-            any("one row per tank" in line for line in sig["observed"])
+            any("first matching active row" in line for line in sig["observed"])
         )
 
         # Undated dataset must return [] rather than fabricate dates when since is given.
@@ -634,6 +638,39 @@ class UsNyConnectorsTest(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             list(doh_cooling_towers.fetch(since="not-a-date", limit=1))
+
+    def test_dec_bulk_storage_keeps_programs_that_share_a_number_distinct(self):
+        base = {"program_number": "1-000003", "program_facility_name": "EXAMPLE", "county": "ONONDAGA",
+                "site_status_name": "Active", "zip_code": "13204"}
+        rows = [dict(base, program_type="PBS"), dict(base, program_type="CBS"), dict(base, program_type="PBS")]
+        sigs = list(dec_bulk_storage.fetch(county="Onondaga", limit=10,
+                                           fetcher=lambda url, params=None: rows if (params or {}).get("$offset", 0) == 0 else [],
+                                           retrieved_at=FIXED_TS, synthetic=True))
+        self.assertEqual(sorted(s["signal_id"] for s in sigs),
+                         ["us_ny.dec_bulk_storage:CBS:1-000003", "us_ny.dec_bulk_storage:PBS:1-000003"])
+        self.assertTrue(all("program_type=" in s["receipt"]["record_url"] for s in sigs))
+
+    def test_module_cli_invocation_emits_no_runpy_runtime_warning(self):
+        # Restricted: refuses with exit 3 and a restriction note, but never a runpy warning.
+        proc = subprocess.run(
+            [sys.executable, "-B", "-m", "connectors.us_ny.doh_cooling_towers", "--limit", "0"],
+            cwd=str(ROOT), capture_output=True, text=True,
+        )
+        self.assertEqual(proc.returncode, 3)
+        self.assertNotIn("RuntimeWarning", proc.stderr)
+        for mod in (
+            "connectors.us_ny.dec_bulk_storage",
+            "connectors.us_federal.usaspending_awards",
+        ):
+            proc = subprocess.run(
+                [sys.executable, "-B", "-m", mod, "--limit", "0"],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(json.loads(proc.stdout), [])
+            self.assertEqual(proc.stderr, "", f"unexpected stderr for {mod}: {proc.stderr!r}")
 
 
 if __name__ == "__main__":
