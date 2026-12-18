@@ -218,6 +218,73 @@ class UsNyConnectorsTest(unittest.TestCase):
         )
         self.assertEqual(nyc_only, [])
 
+    def test_doh_cooling_towers_excludes_decommissioned_and_out_of_service(self):
+        rows = [
+            {
+                "equipment_id": "SYN-CT-DECOMM",
+                "county": "Onondaga",
+                "reg_comp": "Non-compliant",
+                "ct_status": "Decommissioned",
+            },
+            {
+                "equipment_id": "SYN-CT-OOS",
+                "county": "Onondaga",
+                "reg_comp": "Non-compliant",
+                "ct_status": "Out of Service",
+            },
+            {
+                "equipment_id": "SYN-CT-DISINF",
+                "county": "Onondaga",
+                "reg_comp": "Compliant",
+                "ct_status": "Disinfection Required",
+            },
+            {
+                "equipment_id": "SYN-CT-MISS",
+                "county": "Onondaga",
+                "reg_comp": "Compliant",
+                "ct_status": "Missing Legionella Result",
+            },
+        ]
+        captured_where = []
+
+        def fake_fetcher(url, params=None):
+            captured_where.append((params or {}).get("$where", ""))
+            return rows if (params or {}).get("$offset", 0) == 0 else []
+
+        active = list(
+            doh_cooling_towers.fetch(
+                county="Onondaga",
+                limit=10,
+                fetcher=fake_fetcher,
+                retrieved_at=FIXED_TS,
+                synthetic=True,
+            )
+        )
+        self.assertEqual(
+            [s["signal_id"] for s in active],
+            [
+                "us_ny.doh_cooling_towers:SYN-CT-DISINF",
+                "us_ny.doh_cooling_towers:SYN-CT-MISS",
+            ],
+        )
+        self.assertIn("Decommissioned", captured_where[0])
+        self.assertIn("Out of Service", captured_where[0])
+        for sig in active:
+            self.assertEqual(sig["inferred"]["confidence"], "medium")
+
+        with_inactive = list(
+            doh_cooling_towers.fetch(
+                county="Onondaga",
+                limit=10,
+                include_inactive=True,
+                fetcher=fake_fetcher,
+                retrieved_at=FIXED_TS,
+                synthetic=True,
+            )
+        )
+        self.assertEqual(len(with_inactive), 4)
+        self.assertEqual(with_inactive[0]["inferred"]["confidence"], "low")
+
     def test_dec_bulk_storage_connector_and_since_honesty(self):
         syn_row = {
             "program_number": "7-000001",
@@ -232,11 +299,16 @@ class UsNyConnectorsTest(unittest.TestCase):
             "capacity_in_gallons": "12000",
             "georeference": {"type": "Point", "coordinates": [-76.15, 43.05]},
         }
+        syn_row_second_tank = dict(syn_row, capacity_in_gallons="25000")
         seen_params = []
 
         def fake_fetcher(url, params=None):
             seen_params.append(params)
-            return [syn_row] if (params or {}).get("$offset", 0) == 0 else []
+            return (
+                [syn_row, syn_row_second_tank]
+                if (params or {}).get("$offset", 0) == 0
+                else []
+            )
 
         results = list(
             dec_bulk_storage.fetch(
@@ -259,6 +331,12 @@ class UsNyConnectorsTest(unittest.TestCase):
         self.assertEqual(
             sig["receipt"]["record_url"],
             "https://data.ny.gov/resource/pteg-c78n.json?program_number=7-000001",
+        )
+        self.assertTrue(
+            any("not facility-wide total" in line for line in sig["observed"])
+        )
+        self.assertTrue(
+            any("one row per tank" in line for line in sig["observed"])
         )
 
         # Undated dataset must return [] rather than fabricate dates when since is given.

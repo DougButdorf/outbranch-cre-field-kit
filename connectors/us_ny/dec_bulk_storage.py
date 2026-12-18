@@ -88,9 +88,17 @@ def normalize_row(
     if site_type:
         observed.append(f"Site type: {site_type}")
     if cap_gal is not None and cap_gal > 0:
-        observed.append(f"Recorded storage capacity: {int(cap_gal):,} gallons")
+        observed.append(
+            f"Single-row tank capacity (one tank row only, not facility-wide total): "
+            f"{int(cap_gal):,} gallons"
+        )
     if zip_code:
         observed.append(f"Recorded ZIP code: {zip_code}")
+    observed.append(
+        "Dataset granularity: NYS DEC pteg-c78n lists one row per tank; this signal "
+        "deduplicates by program record and hashes the first matching row. Check "
+        "record_url for all tanks at this facility."
+    )
 
     receipt = build_receipt(
         source_id=SOURCE_ID,
