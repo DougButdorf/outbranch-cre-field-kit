@@ -17,7 +17,7 @@
         "water_treatment"
       ],
       "signal": "Registered cooling towers, sampling and compliance status",
-      "status": "planned",
+      "status": "active",
       "redistribution": "to_verify"
     },
     {
@@ -33,7 +33,7 @@
         "environmental_mep"
       ],
       "signal": "Active petroleum and chemical bulk storage facilities",
-      "status": "planned",
+      "status": "active",
       "redistribution": "to_verify"
     },
     {
@@ -49,7 +49,7 @@
         "hvac_mep"
       ],
       "signal": "State facility air permits (boilers, generators)",
-      "status": "planned",
+      "status": "active",
       "redistribution": "to_verify"
     },
     {
@@ -65,7 +65,7 @@
         "hvac_mep"
       ],
       "signal": "Title V air permits (large combustion equipment)",
-      "status": "planned",
+      "status": "active",
       "redistribution": "to_verify"
     },
     {
@@ -82,7 +82,7 @@
         "roofing"
       ],
       "signal": "Non-residential solar installs with install date and size",
-      "status": "planned",
+      "status": "active",
       "redistribution": "to_verify"
     },
     {
@@ -98,7 +98,7 @@
         "elevator_services"
       ],
       "signal": "Licensed elevator contractors (market map, not buyers)",
-      "status": "planned",
+      "status": "active",
       "redistribution": "to_verify"
     },
     {
