@@ -5,12 +5,14 @@ from __future__ import annotations
 import re
 
 # Official 6-digit US NAICS codes mapped to trade ids from trades/README.md.
+# NAICS 561720 (Janitorial Services) is intentionally mapped to ["general"]
+# rather than post_construction_cleaning because recurring janitorial work is
+# broader than post-construction cleanup.
 NAICS_TO_TRADES: dict[str, list[str]] = {
     "238220": ["hvac_mep", "water_treatment"],
     "238160": ["roofing"],
     "238210": ["solar_electrical"],
     "238290": ["elevator_services"],
-    "561720": ["post_construction_cleaning"],
     "562910": ["environmental_mep"],
 }
 
@@ -22,7 +24,6 @@ ALL_FEDERAL_TRADES: list[str] = [
     "roofing",
     "solar_electrical",
     "elevator_services",
-    "post_construction_cleaning",
     "environmental_mep",
     "general",
 ]

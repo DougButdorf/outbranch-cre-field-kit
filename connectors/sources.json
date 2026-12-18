@@ -38,7 +38,7 @@
       "status": "active",
       "redistribution": "to_verify",
       "county_resolution": "source_county_field",
-      "notes": "Uses upstream county column directly; NYC boroughs and rows without a resolved county are excluded by default. Upstream pteg-c78n has multiple tank/material rows per program_number and reuses some program_numbers across program_types (e.g. PBS vs. CBS), so record_id prefixes program_type, record_url returns all rows for program_number, and content_sha256 hashes the first matching active row. Capacity is omitted because rows are per tank and material, so neither one row nor a sum is a reliable facility capacity; capacity returns only once distinct active tanks and their capacities can be verified."
+      "notes": "Uses upstream county column directly; NYC boroughs and rows without a resolved county are excluded by default. Upstream pteg-c78n has multiple tank/material rows per program_number (and reuses some program_numbers across program_types); record_id matches program_number, record_url returns all rows for program_number, and content_sha256 hashes the first matching active row. Capacity is omitted because rows are per tank and material, so neither one row nor a sum is a reliable facility capacity; capacity returns only once distinct active tanks and their capacities can be verified."
     },
     {
       "id": "us_ny.dec_air_permits_state",
@@ -162,7 +162,6 @@
         "roofing",
         "solar_electrical",
         "elevator_services",
-        "post_construction_cleaning",
         "environmental_mep",
         "general"
       ],
@@ -187,7 +186,6 @@
         "roofing",
         "solar_electrical",
         "elevator_services",
-        "post_construction_cleaning",
         "environmental_mep",
         "general"
       ],

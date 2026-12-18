@@ -182,6 +182,7 @@ class UsNyConnectorsTest(unittest.TestCase):
         self._assert_strict_signal(results[1], syn_comp)
         self.assertEqual(results[0]["event_date"], "2026-06-01")
         self.assertEqual(results[0]["inferred"]["confidence"], "medium")
+        self.assertNotIn("hvac mechanical", results[0]["inferred"]["demand"].lower())
         self.assertEqual(results[1]["event_date"], "2026-11-15")
         self.assertEqual(results[1]["inferred"]["confidence"], "low")
         self.assertEqual(
@@ -323,7 +324,8 @@ class UsNyConnectorsTest(unittest.TestCase):
         self.assertEqual(len(results), 1)
         sig = results[0]
         self._assert_strict_signal(sig, syn_row)
-        self.assertEqual(sig["signal_id"], "us_ny.dec_bulk_storage:PBS:7-000001")
+        self.assertEqual(sig["signal_id"], "us_ny.dec_bulk_storage:7-000001")
+        self.assertEqual(sig["receipt"]["record_id"], "7-000001")
         self.assertEqual(sig["county"], "Onondaga")
         self.assertEqual(sig["geo"], {"lat": 43.05, "lon": -76.15})
         self.assertIsNone(sig["event_date"])

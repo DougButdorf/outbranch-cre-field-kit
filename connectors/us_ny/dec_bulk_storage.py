@@ -57,7 +57,7 @@ def normalize_row(
         return None
 
     program_type = clean_text(row.get("program_type"))
-    record_id = f"{program_type or 'BS'}:{program_number}"
+    record_id = program_number
     county = normalize_county(row.get("county"))
     locality = clean_text(row.get("locality"))
     street = clean_text(row.get("address_1"))
@@ -81,7 +81,9 @@ def normalize_row(
         f"as {site_status or 'registered'} in the statewide bulk storage registry."
     )
 
-    observed: list[str] = [f"NYS DEC bulk storage program record: {record_id}"]
+    observed: list[str] = [f"NYS DEC bulk storage program_number: {program_number}"]
+    if program_type:
+        observed.append(f"Program type: {program_type}")
     if facility_name:
         observed.append(f"Facility name: {facility_name}")
     if site_status:
@@ -92,9 +94,9 @@ def normalize_row(
         observed.append(f"Recorded ZIP code: {zip_code}")
     observed.append(
         "Dataset granularity: NYS DEC pteg-c78n has multiple tank/material rows per "
-        "program_number and reuses some program_numbers across program_types (e.g. PBS "
-        "vs. CBS); record_id prefixes program_type, record_url returns all rows for "
-        "program_number, and content_sha256 hashes the first matching active row."
+        "program_number (and reuses some program_numbers across program_types); "
+        "record_url returns all rows for program_number and content_sha256 hashes "
+        "the first matching active row."
     )
 
     receipt = build_receipt(
