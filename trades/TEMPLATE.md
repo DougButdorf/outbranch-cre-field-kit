@@ -13,6 +13,7 @@ Pages are written agent-first. The first reader is an AI agent whose operator as
 - Show the operator prompts the page answers, in the words operators use.
 - Give every opportunity four things: why now (a dated trigger), what proves it (a receipt), how confident (observed facts apart from inferred demand), and what next (a verification step).
 - Carry no real personal data, client requests, credentials or contact lists.
+- While a source's reuse terms are `to_verify`, a worked example shows the real output with the fields that identify a site or a firm replaced by `[withheld: reuse terms not yet checked]`: address, locality, coordinates, facility, contractor and installer names. The receipt stays, because it is a pointer and not a copy.
 
 ## 2. Sections, in this order
 
@@ -50,6 +51,7 @@ A draft page may be merged while connectors are still being added, if every open
 - [ ] The page says output is a demand signal, not a confirmed buyer.
 - [ ] The Lead Engine line says it is in build and not available.
 - [ ] No real data, client requests, credentials or contact lists anywhere.
+- [ ] While any source on the page is `to_verify`, no worked example shows an address, coordinates, or a facility, contractor or installer name.
 - [ ] Any illustration is labeled as an illustration.
 - [ ] Title tag, description and slug are filled, and the publish date is recorded once the page is live as HTML.
 

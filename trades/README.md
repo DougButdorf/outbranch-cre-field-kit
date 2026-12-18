@@ -2,7 +2,9 @@
 
 Trade ids used in `trades` fields across the kit. One page per trade: what to look for, which sources signal it, the operator prompts it answers, and a worked example.
 
-Each page is a draft. It states what is real today (the source list and the coverage rules) and what is not (no connector yet, so no worked example). [TEMPLATE.md](TEMPLATE.md) says how a page is finished.
+Pages were refreshed on 2026-12-18 against real connector runs (main at commit `4a174e4`). Each page carries a worked example from a real run, coverage measured by a statewide dry run, and recipes labeled checked or unchecked. A recipe is checked only when a connector's output carries that signal.
+
+Still open on every page: the reuse terms of each source (`to_verify`) and the inferences themselves, which are recipes and not validated predictions. [TEMPLATE.md](TEMPLATE.md) says how a page is finished.
 
 | id | page |
 |---|---|
