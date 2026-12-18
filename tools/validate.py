@@ -32,6 +32,9 @@ def check_date(value, field, errors, nullable=True):
         errors.append(f"{field}: not an ISO date")
 
 
+RESTRICTED = set()
+
+
 def check_signal(sig, source_ids, where="signal"):
     e = []
     if not isinstance(sig, dict):
@@ -78,10 +81,12 @@ def check_signal(sig, source_ids, where="signal"):
             e.append(f"{where}.receipt.content_sha256 must be 64 lowercase hex characters")
         if r.get("redistribution") not in ("verified", "to_verify"):
             e.append(f"{where}.receipt.redistribution must be verified or to_verify")
+        if r.get("source_id") in RESTRICTED and sig.get("synthetic") is not True:
+            e.append(f"{where}: source {r.get('source_id')} is restricted by its publisher; real signals from it are rejected (CRM export, MCP and any other output must refuse them)")
     return e
 
 
-STATUSES = ("active", "planned", "reference_only")
+STATUSES = ("active", "planned", "reference_only", "restricted")
 
 
 def trade_ids():
@@ -92,6 +97,8 @@ def trade_ids():
 def check_catalog(sources, markets):
     e = []
     known_trades = trade_ids()
+    RESTRICTED.clear()
+    RESTRICTED.update(s["id"] for s in sources["sources"] if s.get("status") == "restricted")
     jurs = {m["jurisdiction"] for m in markets["markets"]}
     seen = set()
     for i, s in enumerate(sources["sources"]):
@@ -112,6 +119,12 @@ def check_catalog(sources, markets):
             e.append(f"sources.{sid}: status must be one of {', '.join(STATUSES)}")
         if "id_field" not in s:
             e.append(f"sources.{sid}: id_field is required (null if unknown)")
+        if s.get("status") == "restricted":
+            r = s.get("use_restriction") or {}
+            if not (r.get("text") and r.get("source")):
+                e.append(f"sources.{sid}: restricted sources need use_restriction text and source")
+            if s.get("redistribution") == "verified":
+                e.append(f"sources.{sid}: a restricted source cannot be redistribution verified")
         if s.get("status") == "active" and not s.get("id_field"):
             e.append(f"sources.{sid}: active sources need an id_field for record_url")
     for m in markets["markets"]:

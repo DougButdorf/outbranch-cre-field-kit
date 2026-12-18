@@ -11,3 +11,5 @@ Every signal carries a receipt so an agent or a person can check it without trus
 * `redistribution`: `verified` once the source's reuse terms are checked and allow republishing, otherwise `to_verify`. A record you can read is not automatically one you may republish.
 
 To check a receipt, fetch `record_url`, hash the record the same way and compare. A source can change a record after we read it; a different hash then means the record changed, not that the signal was invented.
+
+When `redistribution` is `verified`, the source entry carries `terms_url` and a short `terms_summary` of what was read and when. Verified terms allow republishing individual records; the kit still ships loaders rather than bulk copies, and still leaves out personal contact details such as phone numbers.

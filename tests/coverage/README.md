@@ -59,7 +59,7 @@ Rules for every prompt:
 
 | Class | [TRADE] | [MARKET] |
 |---|---|---|
-| A | a round-0 trade: water treatment, HVAC or solar (decided 2026-12-18) | one of the eight priority counties: Clinton, Essex, Franklin, Onondaga, Oswego, Cayuga, Madison, Cortland |
+| A | a round-0 trade: HVAC (air permits) or solar (decided 2026-12-18; water treatment moved out because its NY source is restricted) | one of the eight priority counties: Clinton, Essex, Franklin, Onondaga, Oswego, Cayuga, Madison, Cortland |
 | B | a round-0 trade | a measured thin county: a statewide dry run returns fewer than three signals for that trade (decided 2026-12-18). The 2026-12-18 lists are in each trade page's Coverage section. Re-measure before each round (TODO-REAL-RUN) |
 | C-NYC | a round-0 trade | New York City |
 | C-STATE | a round-0 trade | a market outside New York State. Which one: TODO-OWNER-DECISION |
@@ -204,7 +204,7 @@ A receipt is the proof an agent shows for one opportunity: a source link, a reco
 ## 10. Decisions and open questions
 
 Decided on 2026-12-18:
-- Round-0 trades: water treatment, HVAC and solar.
+- Round-0 trades: solar and air-permit HVAC (revised 2026-12-18: the NYS cooling tower registry is restricted to statistical reporting and analysis, so water treatment is out of round 0). Post-construction cleaning stays the unsupported NY control.
 - Control trade: post-construction cleaning, which has no New York source. It fills the C-NOSIGNAL row.
 - Thin means measured: a county is thin for a trade when a statewide dry run returns fewer than three signals.
 - Agents in scope: Claude, Codex, Antigravity, OpenClaw and Grok.

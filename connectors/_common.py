@@ -268,6 +268,44 @@ def truncate_text(text: str, max_len: int = 300) -> str:
     return cleaned[: max_len - 3].rstrip() + "..."
 
 
+_CATALOG_PATH = __import__("pathlib").Path(__file__).resolve().parent / "sources.json"
+_CATALOG_CACHE: dict[str, dict[str, Any]] | None = None
+
+
+class RestrictedSourceError(ValueError):
+    """Raised when a source's publisher restricts use so it may not feed lead generation."""
+
+
+def catalog_entry(source_id: str) -> dict[str, Any]:
+    """A source's entry in connectors/sources.json, the single source of truth for status and rights."""
+    global _CATALOG_CACHE
+    if _CATALOG_CACHE is None:
+        try:
+            with open(_CATALOG_PATH, encoding="utf-8") as f:
+                _CATALOG_CACHE = {e["id"]: e for e in json.load(f).get("sources", [])}
+        except (OSError, ValueError):
+            _CATALOG_CACHE = {}
+    return _CATALOG_CACHE.get(source_id, {})
+
+
+def catalog_redistribution(source_id: str) -> str:
+    """Redistribution status from the catalog. Callers cannot override it."""
+    value = catalog_entry(source_id).get("redistribution", DEFAULT_REDISTRIBUTION)
+    return value if value in ("verified", "to_verify") else DEFAULT_REDISTRIBUTION
+
+
+def is_restricted(source_id: str) -> bool:
+    return catalog_entry(source_id).get("status") == "restricted"
+
+
+def restriction_message(source_id: str) -> str:
+    r = catalog_entry(source_id).get("use_restriction") or {}
+    return (
+        f"{source_id} is restricted by its publisher and is not used for lead generation: "
+        f"{r.get('text', 'see connectors/sources.json')} ({r.get('source', 'no link recorded')})"
+    )
+
+
 def build_receipt(
     *,
     source_id: str,
@@ -276,8 +314,9 @@ def build_receipt(
     raw_row: dict[str, Any],
     retrieved_at: str,
     record_url: str | None = None,
-    redistribution: str = DEFAULT_REDISTRIBUTION,
 ) -> dict[str, Any]:
+    # Redistribution always comes from the catalog; there is deliberately no override.
+    redistribution = catalog_redistribution(source_id)
     return {
         "source_id": source_id,
         "source_url": source_url,
@@ -312,6 +351,8 @@ def build_signal(
     synthetic: bool = False,
 ) -> dict[str, Any]:
     """Build a schema-conformant ``outbranch.trade_signal.v0`` dictionary."""
+    if is_restricted(source_id) and not synthetic:
+        raise RestrictedSourceError(restriction_message(source_id))
     return {
         "schema_version": SCHEMA_VERSION,
         "signal_id": f"{source_id}:{record_id}",
@@ -349,6 +390,9 @@ def run_connector_cli(
     supports_state: bool = False,
 ) -> int:
     """Dry-run-by-default CLI that prints a JSON array of signals to stdout."""
+    if is_restricted(source_id):
+        print(restriction_message(source_id), file=sys.stderr)
+        return 3
     parser = argparse.ArgumentParser(description=description)
     if supports_state:
         parser.add_argument(

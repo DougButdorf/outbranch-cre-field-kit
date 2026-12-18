@@ -91,7 +91,7 @@
     "signal_type": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*$",
-      "description": "e.g. permit_issued, cooling_tower_registered, solar_installed."
+      "description": "e.g. permit_issued, air_permit_issued, solar_installed."
     },
     "event_date": {
       "type": [
