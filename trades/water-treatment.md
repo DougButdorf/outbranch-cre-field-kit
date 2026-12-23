@@ -19,6 +19,7 @@ Tell the operator plainly: the state's cooling tower registry is restricted to s
 ## What the kit can still offer this trade
 - **Unchecked recipe.** A federal contract for water treatment work at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
 - Air permits (`us_ny.dec_air_permits_state`, `us_ny.dec_air_permits_title_v`) can show large facilities with combustion or process equipment. They say nothing about cooling towers or water treatment; see the [HVAC page](hvac-mep.md).
+- **Unchecked recipe.** An open federal solicitation filed under plumbing, heating and air-conditioning contractors (NAICS 238220), which the kit also tags for this trade, may include mechanical work near cooling systems. The notice must be read for its scope. Source: `us_federal.sam_opportunities`.
 
 ## Coverage
 - Focus: New York State outside New York City. The five New York City counties are excluded.

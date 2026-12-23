@@ -1,10 +1,10 @@
 # Outbranch trade lead kit
 
-> Open, standard-library Python kit for building evidence-backed lead generators for commercial trade service companies from free public records. Strongest today: commercial solar (NYSERDA installs) and HVAC (NYS DEC air permits). Also environmental (bulk storage), elevator (a licensed-contractor market map, not buyers) and federal contract incumbents (USAspending). Every lead has a trigger (dated where the source dates it), a verifiable receipt, observed facts kept apart from inferred demand, and a verification step. Focus market: New York State outside New York City (57 counties). Designed for nationwide expansion.
+> Open, standard-library Python kit for building evidence-backed lead generators for commercial trade service companies from free public records. Strongest today: commercial solar (NYSERDA installs) and HVAC (NYS DEC air permits). Also environmental (bulk storage), elevator (a licensed-contractor market map, not buyers), federal contract incumbents (USAspending), open federal solicitations (SAM.gov's public daily extract), IDA-financed projects (NYS Authorities Budget Office), pending and active liquor licences (NYS Liquor Authority, a fit-out signal) and certified E-Rate Form 470s (USAC, low-voltage and network work at schools and libraries). Eleven connectors run today: eight New York sources and three federal ones. Every lead has a trigger (dated where the source dates it), a verifiable receipt, observed facts kept apart from inferred demand, and a verification step. Focus market: New York State outside New York City (57 counties). Designed for nationwide expansion.
 
 Status: preview. License: Apache-2.0 (code and schemas). Signals are demand signals, not confirmed buyers.
 
-Not available: cooling tower water treatment leads. The NYS cooling tower registry's publisher limits it to statistical reporting and analysis, so the kit does not use it for leads (see trades/water-treatment.md).
+Not available: cooling tower water treatment leads. The NYS cooling tower registry's publisher limits it to statistical reporting and analysis, so the kit does not use it for leads (see trades/water-treatment.md). Four Authorities Budget Office procurement datasets are listed but have no connector, because they carry no county for where the work is done.
 
 ## Start here
 - [README](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/README.md): what the kit does and where it works

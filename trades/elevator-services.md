@@ -1,6 +1,6 @@
 # Elevator service and modernization leads in New York State outside New York City
 
-<!-- outbranch:status us_ny.dol_elevator_contractors us_federal.usaspending_awards -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.dol_elevator_contractors` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- outbranch:status us_ny.dol_elevator_contractors us_ny.abo_ida_projects us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.dol_elevator_contractors` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
 <!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers elevator service and modernization (trade id `elevator_services`).
@@ -17,9 +17,11 @@ No source in the catalog signals elevator demand at a building. Inspection certi
 - **Checked as a map, not as demand.** The connector lists active licensed elevator contractors by county. These are competitors or possible subcontracting partners, not buildings that need work. Source: `us_ny.dol_elevator_contractors`.
 - **Rule.** A contractor's registered address is not its service territory. Source: `us_ny.dol_elevator_contractors`.
 - **Checked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
-- **Unchecked recipe.** Building-level demand (a certificate due, a permit filed, equipment past a service age) has no source in the catalog. It cannot be looked for today. Source: `none in the catalog`.
+- **Unchecked recipe.** A multi-storey construction or renovation project that an industrial development agency helped finance may include elevator work. The record does not say whether the building has an elevator. Source: `us_ny.abo_ida_projects`.
+- **Unchecked recipe.** An open federal solicitation with a trade NAICS code and a response deadline that has not passed is a live request for trade work, from SAM.gov's public daily extract. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
+- **Rule.** Building-level demand (a certificate due, a permit filed, equipment past a service age) still has no source in the catalog. It cannot be looked for today. Source: `none in the catalog`.
 
-<!-- outbranch:sources us_ny.dol_elevator_contractors us_federal.usaspending_awards -->## Sources
+<!-- outbranch:sources us_ny.dol_elevator_contractors us_ny.abo_ida_projects us_federal.usaspending_awards us_federal.sam_opportunities -->## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
@@ -104,14 +106,14 @@ Receipt check, same day: the record URL returned HTTP 200 with 1 row; the SHA-25
 <!-- /outbranch:example -->
 
 ## Coverage
-Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`. A county counts as thin for a trade when a run returns fewer than three signals.
 
-<!-- outbranch:coverage us_ny.dol_elevator_contractors -->## Coverage
+<!-- outbranch:coverage us_ny.dol_elevator_contractors us_ny.abo_ida_projects -->## Coverage
 
 Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`. A county counts as thin for a trade when a run returns fewer than 3 signals.
 
 - `us_ny.dol_elevator_contractors`: 68 signals in 19 of the 57 counties. Priority counties: Clinton 0, Essex 0, Franklin 0, Onondaga 2, Oswego 0, Cayuga 0, Madison 0, Cortland 0. Thin, fewer than 3: 49 of the 57 counties.
 <!-- /outbranch:coverage -->
+- An IDA record names a financed project, not a construction schedule. It does not say the building has an elevator.
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.
 - Other states: planned. The connector interface is the same everywhere, but no other state has connectors yet.
 - The contractor map is thin by nature: the active licenses were placed in 19 counties statewide. A county with no licensed contractor is a fact about the registry, not a missed lead.
@@ -135,6 +137,8 @@ Run these from the root of a clone of github.com/DougButdorf/outbranch-cre-field
 ```bash
 python3 -m connectors.us_ny.dol_elevator_contractors --county Onondaga --limit 20
 python3 -m connectors.us_federal.usaspending_awards --state NY --county Onondaga --limit 20
+python3 -m connectors.us_ny.abo_ida_projects --county Onondaga --limit 20
+python3 -m connectors.us_federal.sam_opportunities --state NY --county Onondaga --limit 20
 ```
 
 Save the output to a file and check it with `python3 tools/validate.py my-signals.json`. Run the kit's tests with `python3 -m unittest discover -s tests -v`.

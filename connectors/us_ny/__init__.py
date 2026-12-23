@@ -18,6 +18,9 @@ _MODULES = {
     "doh_cooling_towers": "us_ny.doh_cooling_towers",
     "dol_elevator_contractors": "us_ny.dol_elevator_contractors",
     "nyserda_solar": "us_ny.nyserda_solar",
+    "abo_ida_projects": "us_ny.abo_ida_projects",
+    "sla_liquor_pending": "us_ny.sla_liquor_pending",
+    "sla_liquor_active": "us_ny.sla_liquor_active",
 }
 
 __all__ = [
@@ -28,6 +31,9 @@ __all__ = [
     "doh_cooling_towers",
     "dol_elevator_contractors",
     "nyserda_solar",
+    "abo_ida_projects",
+    "sla_liquor_pending",
+    "sla_liquor_active",
 ]
 
 

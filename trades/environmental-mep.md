@@ -1,6 +1,6 @@
 # Environmental and tank services leads in New York State outside New York City
 
-<!-- outbranch:status us_ny.dec_bulk_storage us_federal.usaspending_awards -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.dec_bulk_storage` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- outbranch:status us_ny.dec_bulk_storage us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.dec_bulk_storage` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
 <!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers environmental and tank services (trade id `environmental_mep`).
@@ -18,8 +18,9 @@ One source signals this trade: the state's bulk storage registry. An active faci
 - **Rule.** The connector emits no event date for these records. It cannot say a facility is newly active, or that a test is due. Source: `us_ny.dec_bulk_storage`.
 - **Rule.** Capacity is not reported. The dataset lists one row per tank and material, so neither one row nor a sum is a reliable facility capacity. Source: `us_ny.dec_bulk_storage`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
+- **Unchecked recipe.** An open federal solicitation with a trade NAICS code and a response deadline that has not passed is a live request for trade work, from SAM.gov's public daily extract. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
 
-<!-- outbranch:sources us_ny.dec_bulk_storage us_federal.usaspending_awards -->## Sources
+<!-- outbranch:sources us_ny.dec_bulk_storage us_federal.usaspending_awards us_federal.sam_opportunities -->## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
@@ -105,7 +106,6 @@ Receipt check, same day: the record URL returned HTTP 200 with 4 rows; the SHA-2
 <!-- /outbranch:example -->
 
 ## Coverage
-Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`. A county counts as thin for a trade when a run returns fewer than three signals.
 
 <!-- outbranch:coverage us_ny.dec_bulk_storage -->## Coverage
 
@@ -134,6 +134,7 @@ Run these from the root of a clone of github.com/DougButdorf/outbranch-cre-field
 
 ```bash
 python3 -m connectors.us_ny.dec_bulk_storage --county Onondaga --limit 20
+python3 -m connectors.us_federal.sam_opportunities --state NY --county Onondaga --limit 20
 python3 -m connectors.us_ny.dec_bulk_storage --county Franklin --limit 20
 ```
 

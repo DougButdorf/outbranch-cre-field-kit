@@ -1,7 +1,7 @@
 {
   "schema_version": "outbranch.sources.v0",
-  "updated": "2026-12-18",
-  "note": "Catalog of free public sources an agent can use to find demand signals for trade service companies. status: 'active' = a connector ships in this kit; 'planned' = no connector yet, the source can still be read directly; 'reference_only' = engineering reference, not a launch market. id_field: the source field that identifies one record (used for record_url); id_unique 'to_verify' means uniqueness across the dataset is not yet confirmed. redistribution 'to_verify' means reuse terms have not been checked; do not redistribute derived data from that source until they are.",
+  "updated": "2026-12-23",
+  "note": "Catalog of free public sources an agent can use to find demand signals for trade service companies. status: 'active' = a connector ships in this kit; 'planned' = no connector yet, the source can still be read directly; 'reference_only' = engineering reference, not a launch market. id_field: the source field that identifies one record (used for record_url); id_unique 'to_verify' means uniqueness across the dataset is not yet confirmed. redistribution 'to_verify' means reuse terms have not been checked; do not redistribute derived data from that source until they are. redistribution 'verified' means the publisher's terms were read on the date named in terms_summary and allow republishing individual records; read terms_summary for the conditions (for example attribution).",
   "sources": [
     {
       "id": "us_ny.doh_cooling_towers",
@@ -131,6 +131,162 @@
       "terms_summary": "OPEN-NY Terms of Use (last modified 2013-03-08), read 2026-12-18; the dataset lists no license of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, license re-posting, share-alike or pre-approval required. No State endorsement may be implied; the State gives no warranty and may change or remove content. Read by Pip from the primary PDF; not legal advice."
     },
     {
+      "id": "us_ny.abo_ida_projects",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Authorities Budget Office",
+      "url": "https://data.ny.gov/resource/9rtk-3fkw.json",
+      "dataset_id": "9rtk-3fkw",
+      "id_field": "project_code",
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "general",
+        "hvac_mep",
+        "roofing",
+        "elevator_services",
+        "post_construction_cleaning"
+      ],
+      "signal": "IDA-financed projects with approval date, project location and total project amount",
+      "status": "active",
+      "redistribution": "verified",
+      "county_resolution": "zcta_single_county",
+      "notes": "No upstream county or coordinate column. Resolves project_postal_code only when its US Census 2020 ZCTA lies wholly inside one NY county (zcta_single_county, not a verified project location); the applicant's address is never used for the county. The dataset reports each project once per fiscal year (eight years); one signal per IDA and project code keeps the latest report row, record_url returns all of that project's rows newest report first, and content_sha256 hashes the first row. Data is self-reported by the IDAs, not verified by the ABO, and lags up to a year. A record does not say what work the project includes or whether it has started. Confidence is medium only for approvals in the last 730 days, else low. Project and applicant names are printed only when they read as an organisation's name.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (PDF, last modified 2013-03-08), read 2026-12-23; the dataset's metadata lists no licence of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, licence re-posting, share-alike or pre-approval required; the licence is non-exclusive and revocable, no State endorsement may be implied, and the State gives no warranty and may change or remove content. One clause, in the section headed Public Participation, says not to access the site through unauthorised means, naming automated devices and scripts; this connector reads only the publisher's documented dataset API and creates no account. The dataset's own overview PDF, read the same day, carries data-quality notes and no condition on use. Read by a Pip subagent from the primary sources; not legal advice."
+    },
+    {
+      "id": "us_ny.sla_liquor_pending",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS State Liquor Authority",
+      "url": "https://data.ny.gov/resource/f8i8-k2gm.json",
+      "dataset_id": "f8i8-k2gm",
+      "id_field": "application_id",
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "hvac_mep",
+        "post_construction_cleaning",
+        "general"
+      ],
+      "signal": "Pending liquor licence applications by premises: received date, status and licence type",
+      "status": "active",
+      "redistribution": "verified",
+      "county_resolution": "source_county_field",
+      "notes": "Uses the upstream premises_county column directly; rows without a resolved county or in NYC boroughs are excluded by default. Trigger date is received_date. A pending application is not proof of construction: it can be a renewal, a transfer or a paperwork change, and the dataset has no application-type field. Temporary permits are left out by default. Applicant names (legalname, dba) are emitted only when they read as an organisation's name; a name that could be one person's is left out. The source posts daily.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (PDF, last modified 2013-03-08), read 2026-12-23; the dataset's metadata lists no licence of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, licence re-posting, share-alike or pre-approval required; the licence is non-exclusive and revocable, no State endorsement may be implied, and the State gives no warranty and may change or remove content. One clause, in the section headed Public Participation, says not to access the site through unauthorised means, naming automated devices and scripts; this connector reads only the publisher's documented dataset API and creates no account. The dataset's own overview PDF, read the same day, carries data-quality notes and no condition on use. Read by a Pip subagent from the primary sources; not legal advice."
+    },
+    {
+      "id": "us_ny.sla_liquor_active",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS State Liquor Authority",
+      "url": "https://data.ny.gov/resource/9s3h-dpkz.json",
+      "dataset_id": "9s3h-dpkz",
+      "id_field": "licensepermitid",
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "hvac_mep",
+        "post_construction_cleaning",
+        "general"
+      ],
+      "signal": "Active liquor licences by premises: original issue, effective and expiration dates",
+      "status": "active",
+      "redistribution": "verified",
+      "county_resolution": "source_county_field",
+      "notes": "Uses the upstream premisescounty column directly (this dataset spells its columns without underscores); rows without a resolved county or in NYC boroughs are excluded by default. Trigger date is originalissuedate. A licence first issued recently can be a new operator, a new premises or a paperwork change; the record does not say which. Temporary permits are left out by default. Applicant names (legalname, dba) are emitted only when they read as an organisation's name; a name that could be one person's is left out. The source posts daily.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (PDF, last modified 2013-03-08), read 2026-12-23; the dataset's metadata lists no licence of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, licence re-posting, share-alike or pre-approval required; the licence is non-exclusive and revocable, no State endorsement may be implied, and the State gives no warranty and may change or remove content. One clause, in the section headed Public Participation, says not to access the site through unauthorised means, naming automated devices and scripts; this connector reads only the publisher's documented dataset API and creates no account. The dataset's own overview PDF, read the same day, carries data-quality notes and no condition on use. Read by a Pip subagent from the primary sources; not legal advice."
+    },
+    {
+      "id": "us_ny.abo_procurement_ida",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Authorities Budget Office",
+      "url": "https://data.ny.gov/resource/p3p6-xqr5.json",
+      "dataset_id": "p3p6-xqr5",
+      "id_field": null,
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "general",
+        "hvac_mep",
+        "roofing",
+        "environmental_mep"
+      ],
+      "signal": "Procurement contracts reported by industrial development agencies, with vendor and end date",
+      "status": "planned",
+      "redistribution": "verified",
+      "notes": " No connector. Checked 2026-12-23: the dataset has no county or coordinate for where the work is done. Its only geography is the vendor's address, which is not the work site. Under the kit's county resolution order such a record has county null, and the kit drops null-county records by default because they cannot honour the New York City exclusion, so a connector would return nothing. Some vendors are individuals, and this dataset has no unique id column. Read the public URL directly instead.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (PDF, last modified 2013-03-08), read 2026-12-23; the dataset's metadata lists no licence of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, licence re-posting, share-alike or pre-approval required; the licence is non-exclusive and revocable, no State endorsement may be implied, and the State gives no warranty and may change or remove content. One clause, in the section headed Public Participation, says not to access the site through unauthorised means, naming automated devices and scripts; this connector reads only the publisher's documented dataset API and creates no account. The dataset's own overview PDF, read the same day, carries data-quality notes and no condition on use. Read by a Pip subagent from the primary sources; not legal advice."
+    },
+    {
+      "id": "us_ny.abo_procurement_local_authorities",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Authorities Budget Office",
+      "url": "https://data.ny.gov/resource/8w5p-k45m.json",
+      "dataset_id": "8w5p-k45m",
+      "id_field": null,
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "general",
+        "hvac_mep",
+        "roofing",
+        "environmental_mep"
+      ],
+      "signal": "Procurement contracts reported by local authorities, with vendor and end date",
+      "status": "planned",
+      "redistribution": "verified",
+      "notes": " No connector. Checked 2026-12-23: the dataset has no county or coordinate for where the work is done. Its only geography is the vendor's address, which is not the work site. Under the kit's county resolution order such a record has county null, and the kit drops null-county records by default because they cannot honour the New York City exclusion, so a connector would return nothing. Some vendors are individuals, and this dataset has no unique id column. Read the public URL directly instead.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (PDF, last modified 2013-03-08), read 2026-12-23; the dataset's metadata lists no licence of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, licence re-posting, share-alike or pre-approval required; the licence is non-exclusive and revocable, no State endorsement may be implied, and the State gives no warranty and may change or remove content. One clause, in the section headed Public Participation, says not to access the site through unauthorised means, naming automated devices and scripts; this connector reads only the publisher's documented dataset API and creates no account. The dataset's own overview PDF, read the same day, carries data-quality notes and no condition on use. Read by a Pip subagent from the primary sources; not legal advice."
+    },
+    {
+      "id": "us_ny.abo_procurement_ldc",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Authorities Budget Office",
+      "url": "https://data.ny.gov/resource/d84c-dk28.json",
+      "dataset_id": "d84c-dk28",
+      "id_field": null,
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "general",
+        "hvac_mep",
+        "roofing",
+        "environmental_mep"
+      ],
+      "signal": "Procurement contracts reported by local development corporations, with vendor and end date",
+      "status": "planned",
+      "redistribution": "verified",
+      "notes": " No connector. Checked 2026-12-23: the dataset has no county or coordinate for where the work is done. Its only geography is the vendor's address, which is not the work site. Under the kit's county resolution order such a record has county null, and the kit drops null-county records by default because they cannot honour the New York City exclusion, so a connector would return nothing. Some vendors are individuals, and this dataset has no unique id column. Read the public URL directly instead.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (PDF, last modified 2013-03-08), read 2026-12-23; the dataset's metadata lists no licence of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, licence re-posting, share-alike or pre-approval required; the licence is non-exclusive and revocable, no State endorsement may be implied, and the State gives no warranty and may change or remove content. One clause, in the section headed Public Participation, says not to access the site through unauthorised means, naming automated devices and scripts; this connector reads only the publisher's documented dataset API and creates no account. The dataset's own overview PDF, read the same day, carries data-quality notes and no condition on use. Read by a Pip subagent from the primary sources; not legal advice."
+    },
+    {
+      "id": "us_ny.abo_procurement_state_authorities",
+      "jurisdiction": "US-NY",
+      "publisher": "NYS Authorities Budget Office",
+      "url": "https://data.ny.gov/resource/ehig-g5x3.json",
+      "dataset_id": "ehig-g5x3",
+      "id_field": "transaction_number",
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "general",
+        "hvac_mep",
+        "roofing",
+        "environmental_mep"
+      ],
+      "signal": "Procurement contracts reported by state authorities, with vendor and end date",
+      "status": "planned",
+      "redistribution": "verified",
+      "notes": " No connector. Checked 2026-12-23: the dataset has no county or coordinate for where the work is done. Its only geography is the vendor's address, which is not the work site. Under the kit's county resolution order such a record has county null, and the kit drops null-county records by default because they cannot honour the New York City exclusion, so a connector would return nothing. Some vendors are individuals. Read the public URL directly instead.",
+      "terms_url": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+      "terms_summary": "OPEN-NY Terms of Use (PDF, last modified 2013-03-08), read 2026-12-23; the dataset's metadata lists no licence of its own. Free download and reuse for any lawful purpose, including redistribution; no attribution, licence re-posting, share-alike or pre-approval required; the licence is non-exclusive and revocable, no State endorsement may be implied, and the State gives no warranty and may change or remove content. One clause, in the section headed Public Participation, says not to access the site through unauthorised means, naming automated devices and scripts; this connector reads only the publisher's documented dataset API and creates no account. The dataset's own overview PDF, read the same day, carries data-quality notes and no condition on use. Read by a Pip subagent from the primary sources; not legal advice."
+    },
+    {
       "id": "us_il.chicago_building_permits",
       "jurisdiction": "US-IL",
       "publisher": "City of Chicago",
@@ -168,9 +324,9 @@
       "id": "us_federal.sam_opportunities",
       "jurisdiction": "US",
       "publisher": "US General Services Administration, SAM.gov",
-      "url": "https://sam.gov/api/prod/opps/v2/opportunities",
-      "dataset_id": "sam_opportunities",
-      "id_field": "opportunityId",
+      "url": "https://sam.gov/api/prod/fileextractservices/v1/api/download/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv?privacy=Public",
+      "dataset_id": "ContractOpportunitiesFullCSV",
+      "id_field": "NoticeId",
       "id_unique": "to_verify",
       "access": "free, no account",
       "trades": [
@@ -182,11 +338,13 @@
         "environmental_mep",
         "general"
       ],
-      "signal": "Active federal contract opportunities by trade NAICS code",
-      "status": "planned",
-      "redistribution": "to_verify",
+      "signal": "Active federal contract opportunities by trade NAICS code, from SAM.gov's public daily extract",
+      "status": "active",
+      "redistribution": "verified",
       "county_resolution": "zcta_single_county",
-      "notes": "HELD (Pip review, 2026-12-18): the connector in connectors/us_federal/sam_opportunities.py reads SAM.gov website endpoints (sam.gov/api/prod/...), not the documented public Get Opportunities API (api.sam.gov, free api.data.gov key). Not active until it moves to the documented API or SAM.gov's terms for these endpoints are checked. Reads public SAM.gov search and single-opportunity endpoints without an API key (send Accept: application/hal+json when verifying record_url). No upstream county column; NY ZIPs use single-county Census 2020 ZCTAs (zcta_single_county, not verified facility locations). Contact PII (pointOfContact) is never emitted."
+      "notes": "Reads the public Contract Opportunities extract that SAM.gov lists at https://sam.gov/data-services (folder Contract Opportunities, file ContractOpportunitiesFullCSV.csv, privacy Public). No account or key; the website endpoints that held this connector are no longer used. The file is one daily CSV of about 220 MB; the connector streams it, stops at --limit and stores nothing. One signal per NoticeId. There is no per-record URL in a bulk file, so record_url is null and content_sha256 hashes the CSV row as a JSON object of column to value, decoded as UTF-8 with each undecodable byte replaced by U+FFFD (the file is mostly UTF-8 with some stray bytes), as published that day. Only active, open notices are emitted; award notices, justifications, amendments and cancellations, bundling notices and surplus-property sales are left out. On 2026-12-23 the file was newest notice first, so a --since run stops soon after the notices get older than that date. No upstream county column; NY PopZip uses single-county Census 2020 ZCTAs (zcta_single_county, not verified facility locations). Contact columns (PrimaryContact*, SecondaryContact*) and the free-text Description are never emitted. D&B-owned fields are dropped: the file has none today, and the connector discards any column named for D&B or DUNS.",
+      "terms_url": "https://sam.gov/about/terms-of-use",
+      "terms_summary": "SAM.gov Terms of Use (sam.gov/about/terms-of-use), read 2026-12-23. They name the extracts at sam.gov/data-services as one of the places SAM.gov 'makes certain data available', then say 'Automated data gathering, web scraping tools are prohibited' (the stated sanction is loss of account access). They bar using a SAM.gov login for data mining and say to share publicly only public data. Reuse and Copyright: most material is free of copyright, works of federal employees are in the public domain, and citation is 'much appreciated'. Restricted Data Use: D&B owns some entity data in records dated before 2022-04-04, which needs written attribution to D&B and no bulk sharing. This connector reads only the public Contract Opportunities extract listed at sam.gov/data-services, with no account, and never the website. Read by a Pip subagent from the primary page; not legal advice."
     },
     {
       "id": "us_federal.usaspending_awards",
@@ -208,9 +366,31 @@
       ],
       "signal": "Federal trade-service contract awards with performance end dates and incumbent contractors",
       "status": "active",
-      "redistribution": "to_verify",
+      "redistribution": "verified",
       "county_resolution": "source_county_field",
-      "notes": "Uses authoritative place_of_performance.county_name from USAspending.gov nationwide; for --state NY --county queries, pushes NY county FIPS server-side."
+      "notes": "Uses authoritative place_of_performance.county_name from USAspending.gov nationwide; for --state NY --county queries, pushes NY county FIPS server-side. Redistribution changed from to_verify to verified on 2026-12-23 after reading the terms above. Awards signed before 2022-04-04 may carry D&B-sourced recipient data, so those signals carry a written D&B attribution line. Recipient names are emitted only when they read as an organisation's name.",
+      "terms_url": "https://www.usaspending.gov/about",
+      "terms_summary": "USAspending.gov About page, Licensing section (usaspending.gov/about), read 2026-12-23: the data 'is available to copy, adapt, redistribute, or otherwise use for non-commercial or for commercial purposes, subject to the Limitation on Permissible Use of Dun & Bradstreet, Inc. Data' (usaspending.gov/db_info). That limitation: D&B Open Data (business name and address elements) may be used with written attribution to D&B and not in bulk; other D&B data may not be used for commercial, resale or marketing purposes; base award notices with an award date before 2022-04-04 may contain D&B data. The connector adds a D&B attribution line to every award signed before 2022-04-04 and prints bounded lists, never bulk. The same limitation text says systematic harvesting of 'the website' is prohibited; the connector uses only the documented public API (api.usaspending.gov) without an account. Read by a Pip subagent from the primary pages; not legal advice."
+    },
+    {
+      "id": "us_federal.usac_erate_470",
+      "jurisdiction": "US",
+      "publisher": "Universal Service Administrative Company (USAC)",
+      "url": "https://opendata.usac.org/resource/jt8s-3q52.json",
+      "dataset_id": "jt8s-3q52",
+      "id_field": "application_number",
+      "id_unique": "to_verify",
+      "access": "free, no account",
+      "trades": [
+        "general"
+      ],
+      "signal": "Certified FCC Form 470s in which schools and libraries request E-Rate Category Two services (internal connections, their maintenance, managed internal broadband)",
+      "status": "active",
+      "redistribution": "verified",
+      "county_resolution": "zcta_single_county",
+      "terms_url": "https://opendata.usac.org/",
+      "terms_summary": "USAC Open Data home page (opendata.usac.org), read 2026-12-23: 'Anyone is free to use, re-use, and redistribute the data in our datasets', and the data updates once daily. The dataset's own metadata lists its licence as Public Domain. The USAC Open Data FAQ asks for attribution of the source in reports and views built on the data, and describes Form Version: 'Current' is the view USAC processed, 'Original' the applicant's certified submission. USAC's separate Terms & Conditions for Online Services (last modified 2025-08-01) govern registered users of its account-based systems; this connector reads only the public open-data API without an account. The FAQ says each dataset passed a review to exclude personal, confidential or proprietary data; the connector still emits no contact field. Read by a Pip subagent from the primary pages; not legal advice.",
+      "notes": "One signal per Form 470 application. The dataset has several rows per application (one per RFP attachment and service request, and a Current or Original version); the connector keeps the Current view when one exists, and record_url returns that application's Category Two rows in the same order, with content_sha256 hashing the first row. Default: certified forms of the current and next E-Rate funding year that request Category Two services; an application asking only for internet or telecom service is not emitted. allowable_contract_date is the earliest date the applicant may sign with a service provider, 28 days or more after certification; it is never a bid due date: the form has none, though an applicant's own RFP attachment may set a response date for proposals. No upstream county column; the billed entity ZIP uses single-county Census 2020 ZCTAs (zcta_single_county, not verified site locations), and a consortium's billed entity is not each site. Contact fields, applicant free text and the form nickname are never emitted. A record does not show that work is open to a contractor who is not an E-Rate service provider, or that a provider has not already been chosen."
     }
   ]
 }

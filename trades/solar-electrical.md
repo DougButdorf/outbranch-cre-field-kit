@@ -1,6 +1,6 @@
 # Commercial solar and electrical leads in New York State outside New York City
 
-<!-- outbranch:status us_ny.nyserda_solar us_federal.usaspending_awards -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.nyserda_solar` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- outbranch:status us_ny.nyserda_solar us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.nyserda_solar` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
 <!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers commercial solar and electrical (trade id `solar_electrical`).
@@ -18,8 +18,9 @@ One source signals this trade: the state's record of non-residential solar insta
 - **Rule.** The date used is the installation date, never an application date. Where only an application date exists, the signal says so. Source: `us_ny.nyserda_solar`.
 - **Rule.** Array size alone does not show that maintenance is outsourced. Size is carried as an observed fact only. Source: `us_ny.nyserda_solar`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
+- **Unchecked recipe.** An open federal solicitation with a trade NAICS code and a response deadline that has not passed is a live request for trade work, from SAM.gov's public daily extract. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
 
-<!-- outbranch:sources us_ny.nyserda_solar us_federal.usaspending_awards -->## Sources
+<!-- outbranch:sources us_ny.nyserda_solar us_federal.usaspending_awards us_federal.sam_opportunities -->## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
@@ -150,7 +151,6 @@ Receipt check, same day: the record URL returned HTTP 200 with 1 row; the SHA-25
 <!-- /outbranch:example -->
 
 ## Coverage
-Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`. A county counts as thin for a trade when a run returns fewer than three signals.
 
 <!-- outbranch:coverage us_ny.nyserda_solar -->## Coverage
 
@@ -169,7 +169,7 @@ Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`.
 - The kit ships loaders, not copies of source data. Reading a record is not a right to republish it.
 - The dataset covers installations under NYSERDA programs. It says nothing about the rest of a building's electrical work, such as service upgrades or lighting.
 - A recent installation is not a reason to skip a site. The kit does not suppress on recency.
-- The catalog has no New York building-permit or electrical-inspection source, so new electrical work is not visible.
+- The catalog has no New York building-permit or electrical-inspection source, so new electrical work in the state is not visible. Open federal electrical solicitations are.
 
 ## Hosted Outbranch Lead Engine
 The hosted Outbranch Lead Engine (https://cre.outbranch.net) is in build for the New York focus regions. It is not available yet and is not offered on this page.
@@ -179,6 +179,7 @@ Run these from the root of a clone of github.com/DougButdorf/outbranch-cre-field
 
 ```bash
 python3 -m connectors.us_ny.nyserda_solar --county Onondaga --limit 20
+python3 -m connectors.us_federal.sam_opportunities --state NY --county Onondaga --limit 20
 python3 -m connectors.us_ny.nyserda_solar --county Clinton --limit 20
 ```
 

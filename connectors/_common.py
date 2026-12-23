@@ -127,6 +127,98 @@ def extract_url(value: Any) -> str | None:
     return clean_text(value)
 
 
+# The kit never prints the name of a private individual. Public registries mix
+# people and organisations: a liquor licence or a public-authority vendor can be
+# one person. A name is printed only when it carries the sign of an
+# organisation. This is a conservative heuristic, not a registry lookup. It lets
+# through a registered business name that includes a person ("Jane Doe
+# Consulting") and holds back a plain-word company name ("Acme"). Holding a name
+# back never drops the signal; the record's other facts are still emitted.
+# Whole words, because short forms also appear inside other words (CO in Company).
+_BUSINESS_FORM = re.compile(
+    r"\b(LLC|L\.L\.C\.?|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|LP|L\.P\.|LLP"
+    r"|L\.L\.P\.?|PLLC|PC|P\.C\.|PLC|PARTNERSHIP|ASSOCIATION|FOUNDATION|AUTHORITY|AGENCY|DISTRICT"
+    r"|BANK|TRUST|CREDIT UNION|CLUB|HOSPITAL|ACADEMY|CHURCH|TEMPLE|MINISTRY|FELLOWSHIP|UNIVERSITY"
+    r"|COLLEGE|INSTITUTE|SOCIETY|COUNCIL|COMMITTEE|ALLIANCE|COOPERATIVE|CITY OF|TOWN OF|VILLAGE OF"
+    r"|COUNTY OF|STATE OF|BOCES|UFSD|CSD|DIST|SCH|PUBLIC|FREE|SYSTEM|YESHIVA|CONSORTIUM|MEMORIAL"
+    r"|CENTRAL|CHARTER)\b",
+    re.IGNORECASE,
+)
+# Word starts, so plurals and longer forms match too (LIBRAR matches LIBRARY).
+_BUSINESS_START = re.compile(
+    r"\b(SCHOOL|LIBRAR|GOVERNMENT|COMMISSION|DEPARTMENT|BUREAU|MUNICIPAL|TOWNSHIP)"
+    r"|^\s*THE\s",
+    re.IGNORECASE,
+)
+# Whole words only, because they are also parts of family names (BAR in Barlow).
+_ESTABLISHMENT_WORD = re.compile(
+    r"\b(BAR|GRILL|TAVERN|STORE|SHOP|MARKET|DELI|PIZZA|CAFE|CAFÉ|WINE|BEER|FOOD|MART|INN|HOUSE"
+    r"|WORKS|SUPPLY|CORNER|SHACK|SOLAR|MEDIA|GYM|SPA|SALON|BOWL|GOLF|GROUP|OUTLET|DEPOT|LUMBER"
+    r"|BANK|DINER|PUB|BOCES)\b",
+    re.IGNORECASE,
+)
+# Word starts, so plurals and longer forms match too (BREWER matches BREWERY).
+_ESTABLISHMENT_START = re.compile(
+    r"\b(RESTAURANT|LOUNGE|COFFEE|WINER|BREWER|BREWING|DISTILLER|LIQUOR|SUPERMARKET|GROCER|HOTEL"
+    r"|KITCHEN|EATER|HOLDING|ENTERPRISE|PROPERT|ASSOCIATE|VENTURE|SERVICE|SOLUTION|FARM|CONSTRUCT"
+    r"|BUILDER|DEVELOP|MANAGEMENT|MANAGER|MANAGING|INVESTMENT|REALTY|CONSULT|INDUSTRI|FACTOR|MANUFACTUR"
+    r"|ENERGY|TECHNOLOG|STUDIO|CENTER|CENTRE|PLAZA|PHARMAC|DRUG|CONVENIENCE|BANQUET|CATERING|CIDER"
+    r"|MARKETPLACE|GALLER|THEATRE|THEATER|CINEMA|FITNESS|DISTRIBUT|ELECTRIC|PLUMBING|HEATING|COOLING"
+    r"|MECHANICAL|ROOFING|ENVIRONMENTAL|ENGINEERING|ARCHITECT|TRANSPORT|LOGISTICS|PACKAGING|PRINTING"
+    r"|PUBLISHING|RENTAL|LEASING|MOTOR|AUTO)",
+    re.IGNORECASE,
+)
+_DBA_SPLIT = re.compile(r"\s+d/?b/?a\s+", re.IGNORECASE)
+
+
+def looks_like_person_name(value: Any) -> bool:
+    """True when ``value`` could be a private individual's name, not an organisation's."""
+    name = clean_text(value)
+    if not name:
+        return False
+    # "John Smith d/b/a Smith Consulting" is still a person's name: judge the owner part.
+    parts = [p.strip() for p in _DBA_SPLIT.split(name) if p.strip()]
+    candidate = parts[0] if len(parts) > 1 else name
+    return _bare_person_name(candidate)
+
+
+def _bare_person_name(name: str) -> bool:
+    """One to four plain words with nothing an organisation name usually carries."""
+    if _BUSINESS_FORM.search(name) or _BUSINESS_START.search(name):
+        return False
+    if _ESTABLISHMENT_WORD.search(name) or _ESTABLISHMENT_START.search(name):
+        return False
+    if any(ch.isdigit() for ch in name) or "&" in name or "'" in name or "\u2019" in name:
+        return False
+    tokens = [t for t in re.split(r"[\s,]+", name.strip()) if t]
+    if not 1 <= len(tokens) <= 4:
+        return False
+    return all(re.fullmatch(r"[A-Za-z.\-]+", t) for t in tokens)
+
+
+# Free text from a public record can carry an email address or a phone number. They
+# are removed wherever the kit prints such text.
+_EMAIL_IN_TEXT = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_PHONE_IN_TEXT = re.compile(r"\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b")
+CONTACT_REMOVED = "[contact detail removed]"
+
+
+def strip_contact_details(text: Any) -> str | None:
+    """Remove email addresses and phone numbers from free text, whatever the source wrote."""
+    cleaned = clean_text(text)
+    if not cleaned:
+        return None
+    return _EMAIL_IN_TEXT.sub(CONTACT_REMOVED, _PHONE_IN_TEXT.sub(CONTACT_REMOVED, cleaned))
+
+
+def organization_name(value: Any) -> str | None:
+    """Return ``value`` cleaned when it reads as an organisation's name, else None."""
+    name = clean_text(value)
+    if not name or looks_like_person_name(name):
+        return None
+    return name
+
+
 def extract_georeference(value: Any) -> dict[str, float] | None:
     if isinstance(value, dict):
         coords = value.get("coordinates")
@@ -416,8 +508,14 @@ def run_connector_cli(
     supports_county: bool = True,
     county_note: str | None = None,
     supports_state: bool = False,
+    add_arguments: Callable[[argparse.ArgumentParser], None] | None = None,
+    kwargs_from_args: Callable[[argparse.Namespace], dict[str, Any]] | None = None,
 ) -> int:
-    """Dry-run-by-default CLI that prints a JSON array of signals to stdout."""
+    """Dry-run-by-default CLI that prints a JSON array of signals to stdout.
+
+    A connector with options of its own (for example --cache-file) adds them through
+    add_arguments and turns them into fetch keyword arguments with kwargs_from_args.
+    """
     try:
         require_active(source_id)
     except (RestrictedSourceError, CatalogUnavailableError) as exc:
@@ -450,6 +548,8 @@ def run_connector_cli(
         default=100,
         help="Maximum signals to emit (default: 100).",
     )
+    if add_arguments is not None:
+        add_arguments(parser)
     args = parser.parse_args(argv)
     if args.county:
         if not supports_county:
@@ -457,25 +557,40 @@ def run_connector_cli(
                 f"note: {source_id} cannot filter by county; returning [].",
                 file=sys.stderr,
             )
-        elif county_note:
-            print(f"note: {source_id}: {county_note}", file=sys.stderr)
-        elif supports_state and not getattr(args, "state", None):
-            print(
-                f"note: {source_id}: --county passed without --state on a nationwide federal source; pass --state (e.g. --state NY) to avoid cross-state county name collisions.",
-                file=sys.stderr,
-            )
+        else:
+            if county_note:
+                print(f"note: {source_id}: {county_note}", file=sys.stderr)
+            if supports_state and not getattr(args, "state", None):
+                print(
+                    f"note: {source_id}: --county passed without --state on a nationwide federal source; pass --state (e.g. --state NY) to avoid cross-state county name collisions.",
+                    file=sys.stderr,
+                )
+    # Ask the connector for one more signal than the limit. Getting more than the
+    # limit back is the only thing that proves the output was cut off, so the note
+    # on stderr is exact and never says "there may be more" when nothing is.
+    fetch_limit = args.limit + 1 if args.limit > 0 else 0
     try:
         kwargs: dict[str, Any] = {
             "county": args.county,
             "since": args.since,
-            "limit": args.limit,
+            "limit": fetch_limit,
         }
         if supports_state:
             kwargs["state"] = args.state
+        if kwargs_from_args is not None:
+            kwargs.update(kwargs_from_args(args))
         signals = list(fetch_fn(**kwargs))
     except ValueError as exc:
         print(f"{source_id}: {exc}", file=sys.stderr)
         return 2
+    cut_off = len(signals) > args.limit
+    if cut_off:
+        signals = signals[: args.limit]
+        print(
+            f"note: {source_id}: output was cut off at --limit {args.limit}. "
+            f"More than {args.limit} records matched; raise --limit to see them.",
+            file=sys.stderr,
+        )
     json.dump(signals, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0
