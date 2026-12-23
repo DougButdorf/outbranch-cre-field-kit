@@ -1,6 +1,6 @@
 # Elevator service and modernization leads in New York State outside New York City
 
-<!-- outbranch:status us_ny.dol_elevator_contractors us_ny.abo_ida_projects us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.dol_elevator_contractors` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- outbranch:status us_ny.dol_elevator_contractors us_ny.abo_ida_projects us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-23 at commit `3ddb750`. `us_ny.dol_elevator_contractors` is `active` with reuse terms `verified`; `us_ny.abo_ida_projects` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `verified`; `us_federal.sam_opportunities` is `active` with reuse terms `verified`. The inferences on this page are recipes, not validated predictions.
 <!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers elevator service and modernization (trade id `elevator_services`).
@@ -26,7 +26,9 @@ No source in the catalog signals elevator demand at a building. Inspection certi
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
 | `us_ny.dol_elevator_contractors` | NYS Department of Labor | https://data.ny.gov/resource/jrac-r9vc.json | Licensed elevator contractors (market map, not buyers) | `active` | `zcta_single_county` | `verified` |
-| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
+| `us_ny.abo_ida_projects` | NYS Authorities Budget Office | https://data.ny.gov/resource/9rtk-3fkw.json | IDA-financed projects with approval date, project location and total project amount | `active` | `zcta_single_county` | `verified` |
+| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `verified` |
+| `us_federal.sam_opportunities` | US General Services Administration, SAM.gov | https://sam.gov/api/prod/fileextractservices/v1/api/download/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv?privacy=Public | Active federal contract opportunities by trade NAICS code, from SAM.gov's public daily extract | `active` | `zcta_single_county` | `verified` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one.
 - `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it.
@@ -43,7 +45,7 @@ The worked example below returns one real signal. Read it through the kit's four
 
 <!-- outbranch:example source=us_ny.dol_elevator_contractors county=Onondaga prompt="Map the licensed elevator contractors in Onondaga County, New York, for a service company thinking about the area." -->## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `4902af1`, with no account or key.
+Run on 2026-12-23 at commit `3ddb750`, with no account or key.
 
 Prompt the operator gave: "Map the licensed elevator contractors in Onondaga County, New York, for a service company thinking about the area."
 
@@ -57,28 +59,28 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
 [
   {
     "schema_version": "outbranch.trade_signal.v0",
-    "signal_id": "us_ny.dol_elevator_contractors:25-61CNC-SHEL",
+    "signal_id": "us_ny.dol_elevator_contractors:25-6LU6T-SHEL",
     "synthetic": false,
     "jurisdiction": "US-NY",
     "county": "Onondaga",
-    "locality": "Liverpool",
-    "address": "115 Luther Avenue",
+    "locality": "Syracuse",
+    "address": "210 Marcellus Street",
     "geo": null,
     "trades": [
       "elevator_services"
     ],
     "signal_type": "elevator_contractor_licensed",
-    "event_date": "2025-10-03",
-    "why_now": "NYS DOL lists elevator contractor license 25-61CNC-SHEL as Active (issued 2025-10-03, expires 2027-12-31).",
+    "event_date": "2025-11-18",
+    "why_now": "NYS DOL lists elevator contractor license 25-6LU6T-SHEL as Active (issued 2025-11-18, expires 2027-12-31).",
     "observed": [
-      "NYS DOL elevator license_number: 25-61CNC-SHEL",
-      "Licensed contractor: Accessibility Solutions, Inc.",
+      "NYS DOL elevator license_number: 25-6LU6T-SHEL",
+      "Licensed contractor: Elevattitt, Inc.",
       "License type: Elevator Contractor License (SH131)",
       "License status: Active",
-      "Issued date: 2025-10-03",
+      "Issued date: 2025-11-18",
       "Expiration date: 2027-12-31",
       "Recorded state: NY",
-      "Recorded ZIP code: 13088",
+      "Recorded ZIP code: 13204",
       "County approximated from ZIP via US Census 2020 ZCTA (zcta_single_county, not a verified facility location): Onondaga"
     ],
     "inferred": {
@@ -92,10 +94,10 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
     "receipt": {
       "source_id": "us_ny.dol_elevator_contractors",
       "source_url": "https://data.ny.gov/resource/jrac-r9vc.json",
-      "record_url": "https://data.ny.gov/resource/jrac-r9vc.json?license_number=25-61CNC-SHEL",
-      "record_id": "25-61CNC-SHEL",
-      "retrieved_at": "2026-12-18T18:33:12.133086+00:00",
-      "content_sha256": "23325fd14bea9d168ca77682104d8c61c76fb1eb616170dece6e583a0502475d",
+      "record_url": "https://data.ny.gov/resource/jrac-r9vc.json?license_number=25-6LU6T-SHEL",
+      "record_id": "25-6LU6T-SHEL",
+      "retrieved_at": "2026-12-23T17:49:06.635842+00:00",
+      "content_sha256": "68f44b9c14cf494984cc70634a6a45695cebf31536aded367906150149afaa46",
       "redistribution": "verified"
     }
   }
@@ -109,9 +111,10 @@ Receipt check, same day: the record URL returned HTTP 200 with 1 row; the SHA-25
 
 <!-- outbranch:coverage us_ny.dol_elevator_contractors us_ny.abo_ida_projects -->## Coverage
 
-Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`. A county counts as thin for a trade when a run returns fewer than 3 signals.
+Measured on 2026-12-23 with statewide dry runs at commit `3ddb750`. A county counts as thin for a trade when a run returns fewer than 3 signals.
 
 - `us_ny.dol_elevator_contractors`: 68 signals in 19 of the 57 counties. Priority counties: Clinton 0, Essex 0, Franklin 0, Onondaga 2, Oswego 0, Cayuga 0, Madison 0, Cortland 0. Thin, fewer than 3: 49 of the 57 counties.
+- `us_ny.abo_ida_projects`: 5,505 signals in 55 of the 57 counties. Priority counties: Clinton 36, Essex 8, Franklin 12, Onondaga 226, Oswego 25, Cayuga 9, Madison 2, Cortland 1. Thin, fewer than 3: Cortland, Fulton, Hamilton, Madison, Montgomery, Schoharie (6 counties).
 <!-- /outbranch:coverage -->
 - An IDA record names a financed project, not a construction schedule. It does not say the building has an elevator.
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.

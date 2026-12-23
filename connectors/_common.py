@@ -134,14 +134,17 @@ def extract_url(value: Any) -> str | None:
 # through a registered business name that includes a person ("Jane Doe
 # Consulting") and holds back a plain-word company name ("Acme"). Holding a name
 # back never drops the signal; the record's other facts are still emitted.
-# Whole words, because short forms also appear inside other words (CO in Company).
+# Starts at a word boundary and must end at a word end, so short forms never match inside
+# other words (CO does not match Company) and a final full stop does not break the match
+# (L.P. at the end of a name).
 _BUSINESS_FORM = re.compile(
     r"\b(LLC|L\.L\.C\.?|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|LP|L\.P\.|LLP"
-    r"|L\.L\.P\.?|PLLC|PC|P\.C\.|PLC|PARTNERSHIP|ASSOCIATION|FOUNDATION|AUTHORITY|AGENCY|DISTRICT"
-    r"|BANK|TRUST|CREDIT UNION|CLUB|HOSPITAL|ACADEMY|CHURCH|TEMPLE|MINISTRY|FELLOWSHIP|UNIVERSITY"
-    r"|COLLEGE|INSTITUTE|SOCIETY|COUNCIL|COMMITTEE|ALLIANCE|COOPERATIVE|CITY OF|TOWN OF|VILLAGE OF"
-    r"|COUNTY OF|STATE OF|BOCES|UFSD|CSD|DIST|SCH|PUBLIC|FREE|SYSTEM|YESHIVA|CONSORTIUM|MEMORIAL"
-    r"|CENTRAL|CHARTER)\b",
+    r"|L\.L\.P\.?|PLLC|PC|P\.C\.|PLC|PARTNER|PARTNERSHIP|ASSOCIATION|FOUNDATION|AUTHORITY|AGENCY"
+    r"|DIST|DISTRICT|BANK|TRUST|CREDIT UNION|CLUB|HOSPITAL"
+    r"|ACADEMY|CHURCH|TEMPLE|MINISTRY|FELLOWSHIP|UNIVERSITY|COLLEGE|INSTITUTE|SOCIETY|COUNCIL|COMMITTEE"
+    r"|ALLIANCE|COOPERATIVE|CITY OF|TOWN OF|VILLAGE OF|COUNTY OF|STATE OF|BOCES|UFSD|CSD|SCH|PUBLIC"
+    r"|FREE|SYSTEMS?|YESHIVA|CONSORTIUM|MEMORIAL|CENTRAL|CHARTER|INTERNATIONAL|AMERICA|PIPELINE"
+    r"|NETWORK|PROGRAMS?|HOUSING)(?![A-Za-z])",
     re.IGNORECASE,
 )
 # Word starts, so plurals and longer forms match too (LIBRAR matches LIBRARY).

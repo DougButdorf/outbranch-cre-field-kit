@@ -1,6 +1,6 @@
 # Post-construction cleaning leads in New York State outside New York City
 
-<!-- outbranch:status us_ny.abo_ida_projects us_ny.sla_liquor_pending us_ny.sla_liquor_active us_il.chicago_building_permits -->**Status:** draft page.
+<!-- outbranch:status us_ny.abo_ida_projects us_ny.sla_liquor_pending us_ny.sla_liquor_active us_il.chicago_building_permits -->**Status:** draft page, refreshed 2026-12-23 at commit `3ddb750`. `us_ny.abo_ida_projects` is `active` with reuse terms `verified`; `us_ny.sla_liquor_pending` is `active` with reuse terms `verified`; `us_ny.sla_liquor_active` is `active` with reuse terms `verified`; `us_il.chicago_building_permits` is `reference_only` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
 <!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers post-construction cleaning (trade id `post_construction_cleaning`).
@@ -21,6 +21,17 @@ The catalog still has no New York building-permit source, so a permit cannot be 
 - **Rule.** The federal sources map no industry code to this trade. Janitorial contracts are filed under `general`, because janitorial work is not post-construction cleaning. Source: `us_federal.usaspending_awards`, `us_federal.sam_opportunities`.
 
 <!-- outbranch:sources us_ny.abo_ida_projects us_ny.sla_liquor_pending us_ny.sla_liquor_active us_il.chicago_building_permits -->## Sources
+
+| Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
+|---|---|---|---|---|---|---|
+| `us_ny.abo_ida_projects` | NYS Authorities Budget Office | https://data.ny.gov/resource/9rtk-3fkw.json | IDA-financed projects with approval date, project location and total project amount | `active` | `zcta_single_county` | `verified` |
+| `us_ny.sla_liquor_pending` | NYS State Liquor Authority | https://data.ny.gov/resource/f8i8-k2gm.json | Pending liquor licence applications by premises: received date, status and licence type | `active` | `source_county_field` | `verified` |
+| `us_ny.sla_liquor_active` | NYS State Liquor Authority | https://data.ny.gov/resource/9s3h-dpkz.json | Active liquor licences by premises: original issue, effective and expiration dates | `active` | `source_county_field` | `verified` |
+| `us_il.chicago_building_permits` | City of Chicago | https://data.cityofchicago.org/resource/ydr8-5enu.json | Issued building permits with work descriptions | `reference_only` | `not applicable` | `to_verify` |
+
+- County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one.
+- `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it.
+- `verified` means the reuse terms were checked and allow republishing published factual records. `restricted` means the terms limit the use itself, and the kit does not prospect from that source.
 <!-- /outbranch:sources -->
 
 ## Example opportunity
@@ -32,12 +43,89 @@ The worked example below returns one real signal. Read it through the kit's four
 - What next: the connector's standing verification step.
 
 <!-- outbranch:example source=us_ny.abo_ida_projects county=Onondaga prompt="Which projects in Onondaga County, New York, might need a post-construction clean?" -->## Worked example from a real run
+
+Run on 2026-12-23 at commit `3ddb750`, with no account or key.
+
+Prompt the operator gave: "Which projects in Onondaga County, New York, might need a post-construction clean?"
+
+Command:
+
+    python3 -m connectors.us_ny.abo_ida_projects --county Onondaga --limit 1
+
+Output, as printed. The catalog records this source's reuse terms as `verified` (published factual records). Phone numbers and email addresses are removed before printing.
+
+```json
+[
+  {
+    "schema_version": "outbranch.trade_signal.v0",
+    "signal_id": "us_ny.abo_ida_projects:Syracuse Industrial Development Agency|3102-2401",
+    "synthetic": false,
+    "jurisdiction": "US-NY",
+    "county": "Onondaga",
+    "locality": "SYRACUSE",
+    "address": "500 South Salina Street",
+    "geo": null,
+    "trades": [
+      "general",
+      "hvac_mep",
+      "roofing",
+      "elevator_services",
+      "post_construction_cleaning"
+    ],
+    "signal_type": "ida_project_approved",
+    "event_date": "2024-09-17",
+    "why_now": "NYS ABO records an IDA project (Chimes Syracuse LLC) approved by Syracuse Industrial Development Agency on 2024-09-17.",
+    "observed": [
+      "NYS ABO IDA project_code: 3102-2401",
+      "IDA (reporting authority): Syracuse Industrial Development Agency",
+      "Project name: Chimes Syracuse LLC",
+      "Project type: Straight Lease",
+      "Project purpose category: Finance, Insurance and Real Estate",
+      "Project address: 500 South Salina Street",
+      "Project city: SYRACUSE",
+      "Project ZIP code: 13202",
+      "Date project approved: 2024-09-17",
+      "Total project amount: $46,246,598",
+      "Benefited project amount: $6,102,289",
+      "Planned end year of IDA financial assistance: 2040",
+      "Reported for fiscal year ending: 2024-12-31",
+      "County approximated from the project ZIP via US Census 2020 ZCTA (zcta_single_county, not a verified project location): Onondaga",
+      "Not stated by this record: what work the project includes, whether construction has started, or which contractors are involved."
+    ],
+    "inferred": {
+      "demand": "Mechanical, roofing, elevator, or post-construction cleaning scope in a construction or renovation project that an IDA helped finance",
+      "basis": "IDA financial assistance attaches to a defined project at a stated location with a stated total cost. Many such projects include building work, which is let early, but this record does not say that the project includes any.",
+      "confidence": "low"
+    },
+    "next_step": "Look the project up on the IDA's own project list, then confirm with the applicant's site or the IDA what work is planned, at what stage it is, and who holds the design and construction contracts.",
+    "caveat": "demand signal, not a confirmed buyer",
+    "media": [],
+    "receipt": {
+      "source_id": "us_ny.abo_ida_projects",
+      "source_url": "https://data.ny.gov/resource/9rtk-3fkw.json",
+      "record_url": "https://data.ny.gov/resource/9rtk-3fkw.json?authority_name=Syracuse+Industrial+Development+Agency&project_code=3102-2401&$order=fiscal_year_end_date%20DESC",
+      "record_id": "3102-2401",
+      "retrieved_at": "2026-12-23T17:54:27.295032+00:00",
+      "content_sha256": "f39015208ce3227a2e6121e1b3013b2617c845ae2a7be719eccc3f94d88be431",
+      "redistribution": "verified"
+    }
+  }
+]
+```
+
+Receipt check, same day: the record URL returned HTTP 200 with 1 row; the SHA-256 recomputed from the first row matched `content_sha256`; its `project_code` matched `record_id`.
 <!-- /outbranch:example -->
 
 ## Coverage
 Measured with statewide dry runs. A county counts as thin for a trade when a run returns fewer than three signals.
 
 <!-- outbranch:coverage us_ny.abo_ida_projects us_ny.sla_liquor_pending us_ny.sla_liquor_active -->## Coverage
+
+Measured on 2026-12-23 with statewide dry runs at commit `3ddb750`. A county counts as thin for a trade when a run returns fewer than 3 signals.
+
+- `us_ny.abo_ida_projects`: 5,505 signals in 55 of the 57 counties. Priority counties: Clinton 36, Essex 8, Franklin 12, Onondaga 226, Oswego 25, Cayuga 9, Madison 2, Cortland 1. Thin, fewer than 3: Cortland, Fulton, Hamilton, Madison, Montgomery, Schoharie (6 counties).
+- `us_ny.sla_liquor_pending`: 1,371 signals in 57 of the 57 counties. Priority counties: Clinton 5, Essex 11, Franklin 9, Onondaga 51, Oswego 12, Cayuga 3, Madison 7, Cortland 4. Thin, fewer than 3: Allegany, Hamilton, Wyoming, Yates (4 counties).
+- `us_ny.sla_liquor_active`: 32,694 signals in 57 of the 57 counties. Priority counties: Clinton 209, Essex 266, Franklin 147, Onondaga 1190, Oswego 299, Cayuga 212, Madison 181, Cortland 137. Thin, fewer than 3:  (0 counties).
 <!-- /outbranch:coverage -->
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.
 - Other states: planned. The connector interface is the same everywhere, but no other state has connectors yet.

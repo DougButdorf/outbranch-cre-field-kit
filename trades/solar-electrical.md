@@ -1,6 +1,6 @@
 # Commercial solar and electrical leads in New York State outside New York City
 
-<!-- outbranch:status us_ny.nyserda_solar us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.nyserda_solar` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- outbranch:status us_ny.nyserda_solar us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-23 at commit `3ddb750`. `us_ny.nyserda_solar` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `verified`; `us_federal.sam_opportunities` is `active` with reuse terms `verified`. The inferences on this page are recipes, not validated predictions.
 <!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers commercial solar and electrical (trade id `solar_electrical`).
@@ -25,7 +25,8 @@ One source signals this trade: the state's record of non-residential solar insta
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
 | `us_ny.nyserda_solar` | NYSERDA | https://data.ny.gov/resource/3x8r-34rs.json | Non-residential solar installs with install date and size | `active` | `source_county_field` | `verified` |
-| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
+| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `verified` |
+| `us_federal.sam_opportunities` | US General Services Administration, SAM.gov | https://sam.gov/api/prod/fileextractservices/v1/api/download/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv?privacy=Public | Active federal contract opportunities by trade NAICS code, from SAM.gov's public daily extract | `active` | `zcta_single_county` | `verified` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one.
 - `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it.
@@ -84,7 +85,7 @@ A synthetic illustration from the repo, from `examples/signals.example.json` and
 
 <!-- outbranch:example source=us_ny.nyserda_solar county=Onondaga prompt="Get me leads for a commercial solar O&M and electrical company in Onondaga County, New York." -->## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `4902af1`, with no account or key.
+Run on 2026-12-23 at commit `3ddb750`, with no account or key.
 
 Prompt the operator gave: "Get me leads for a commercial solar O&M and electrical company in Onondaga County, New York."
 
@@ -103,7 +104,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
     "jurisdiction": "US-NY",
     "county": "Onondaga",
     "locality": "Skaneateles",
-    "address": null,
+    "address": "1261 E Lake Rd",
     "geo": {
       "lat": 42.83401321,
       "lon": -76.28949824
@@ -119,6 +120,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
       "NYSERDA solar project_number: 31291-1",
       "Sector: Non-Residential",
       "Project status: Complete",
+      "Purchase type: Purchase",
       "Total nameplate capacity: 303.1 kW DC",
       "Install date: 2014-01-01",
       "Inverter equipment: Advanced Energy Industries AE 260TX-480-LV (x0)",
@@ -139,7 +141,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
       "source_url": "https://data.ny.gov/resource/3x8r-34rs.json",
       "record_url": "https://data.ny.gov/resource/3x8r-34rs.json?project_number=31291-1",
       "record_id": "31291-1",
-      "retrieved_at": "2026-12-18T18:34:50.599675+00:00",
+      "retrieved_at": "2026-12-23T17:56:55.896638+00:00",
       "content_sha256": "a8c9637ea791b8c1fafe97ee64ca8bc8e1e2ce439f64357504983bd7cd0b4ab0",
       "redistribution": "verified"
     }
@@ -154,7 +156,7 @@ Receipt check, same day: the record URL returned HTTP 200 with 1 row; the SHA-25
 
 <!-- outbranch:coverage us_ny.nyserda_solar -->## Coverage
 
-Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`. A county counts as thin for a trade when a run returns fewer than 3 signals.
+Measured on 2026-12-23 with statewide dry runs at commit `3ddb750`. A county counts as thin for a trade when a run returns fewer than 3 signals.
 
 - `us_ny.nyserda_solar`: 8,193 signals in 57 of the 57 counties. Priority counties: Clinton 49, Essex 47, Franklin 34, Onondaga 241, Oswego 124, Cayuga 61, Madison 59, Cortland 50. Thin, fewer than 3:  (0 counties).
 <!-- /outbranch:coverage -->

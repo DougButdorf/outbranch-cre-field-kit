@@ -128,6 +128,14 @@ class NameGuardTest(unittest.TestCase):
             "LONG BEACH PUBLIC SCHOOLS",
             "Chatham Central Consortium",
             "Daughters of Sarah 1",
+            # Full forms and a final full stop must match (2026-12-23: these were held by mistake).
+            "Example Corporation",
+            "H-TOWN EXPRESS INCORPORATED",
+            "Schluter Systems, L.P.",
+            "Example Partnership",
+            "Empire State Pipeline",
+            "Brunner International",
+            "WILDWOOD PROGRAMS",
         ):
             self.assertFalse(_common.looks_like_person_name(organisation), organisation)
             self.assertEqual(_common.organization_name(organisation), organisation)
