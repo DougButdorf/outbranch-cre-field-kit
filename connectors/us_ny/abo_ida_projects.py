@@ -127,7 +127,9 @@ def normalize_row(
 
     street = clean_text(row.get("project_address_line_1"))
     street2 = clean_text(row.get("project_address_line2"))
-    address = ", ".join(p for p in (street, street2) if p) or None
+    # A project whose applicant and project names could each be one person's may be an
+    # individual's home. Only the city and ZIP are printed for it.
+    address = ", ".join(p for p in (street, street2) if p) or None if (applicant or project_name) else None
     locality = clean_text(row.get("project_city"))
 
     approved = clean_date(row.get("date_project_approved"))
@@ -161,6 +163,11 @@ def normalize_row(
         observed.append(f"Project purpose category: {purpose}")
     if address:
         observed.append(f"Project address: {address}")
+    elif street or street2:
+        observed.append(
+            "Project street address is left out: neither the applicant nor the project name "
+            "reads as an organisation's, so this may be an individual's project."
+        )
     if locality:
         observed.append(f"Project city: {locality}")
     if zip_code:

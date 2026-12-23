@@ -108,7 +108,12 @@ def first_page(rows):
 
 class NameGuardTest(unittest.TestCase):
     def test_person_like_names_are_held_back_and_organisations_pass(self):
-        for person in ("All, Ellen", "Jane Smith", "Smith John", "Mary Ann O Brien", "Jo-Ann Lopez", "J. R. Smith"):
+        for person in (
+            "All, Ellen", "Jane Smith", "Smith John", "Mary Ann O Brien", "Jo-Ann Lopez", "J. R. Smith",
+            # 2026-12-23 review: an apostrophe passed these as organisation names. 46 pending-licence
+            # applicant names of one to three words had slipped through the earlier rule.
+            "Mary Ann O'Brien", "John D\u2019Angelo", "Kathy O'Connor",
+        ):
             self.assertTrue(_common.looks_like_person_name(person), person)
             self.assertIsNone(_common.organization_name(person), person)
         for organisation in (
@@ -136,6 +141,8 @@ class NameGuardTest(unittest.TestCase):
             "Empire State Pipeline",
             "Brunner International",
             "WILDWOOD PROGRAMS",
+            # An apostrophe with an organisation word is still an organisation.
+            "O'Neill's Tavern",
         ):
             self.assertFalse(_common.looks_like_person_name(organisation), organisation)
             self.assertEqual(_common.organization_name(organisation), organisation)
@@ -257,6 +264,15 @@ class AboIdaProjectsTest(unittest.TestCase):
         self.assertNotIn("Smith", serialized)
         self.assertIn("NYS ABO IDA project_code: 3102-0001", sig["observed"])
         self.assertIn("3102-0001", sig["why_now"])
+        # The street address goes with the names: the project may be an individual's home.
+        self.assertIsNone(sig["address"])
+        self.assertNotIn("Example Park Dr", serialized)
+        self.assertIn("Project street address is left out", " ".join(sig["observed"]))
+        self.assertIn("Project city: EXAMPLE CITY", sig["observed"])
+        # One organisation name is enough to keep the address.
+        mixed = ida_row("3102-0002", project_name="Jane Smith", applicant_name="Example Manufacturing LLC")
+        self.assertEqual(abo_ida_projects.normalize_row(mixed, retrieved_at=FIXED_TS, synthetic=True)["address"],
+                         "10 Example Park Dr")
 
     def test_county_and_since_filters_are_pushed_to_the_source(self):
         rows = [ida_row("3102-2401", date_project_approved="2026-12-01T00:00:00.000")]

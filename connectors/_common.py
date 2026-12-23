@@ -191,12 +191,14 @@ def _bare_person_name(name: str) -> bool:
         return False
     if _ESTABLISHMENT_WORD.search(name) or _ESTABLISHMENT_START.search(name):
         return False
-    if any(ch.isdigit() for ch in name) or "&" in name or "'" in name or "\u2019" in name:
+    if any(ch.isdigit() for ch in name) or "&" in name:
         return False
     tokens = [t for t in re.split(r"[\s,]+", name.strip()) if t]
     if not 1 <= len(tokens) <= 4:
         return False
-    return all(re.fullmatch(r"[A-Za-z.\-]+", t) for t in tokens)
+    # An apostrophe is ordinary in a person's name in New York (O'Brien, D'Angelo). It makes a
+    # name an organisation's only together with an organisation word, which is checked above.
+    return all(re.fullmatch(r"[A-Za-z.\-\u2019']+", t) for t in tokens)
 
 
 # Free text from a public record can carry an email address or a phone number. They
