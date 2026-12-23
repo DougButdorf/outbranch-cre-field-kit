@@ -1,6 +1,6 @@
 # Commercial roofing leads in New York State outside New York City
 
-<!-- outbranch:status us_ny.nyserda_solar us_federal.usaspending_awards -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.nyserda_solar` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- outbranch:status us_ny.nyserda_solar us_ny.abo_ida_projects us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-23 at commit `3ddb750`. `us_ny.nyserda_solar` is `active` with reuse terms `verified`; `us_ny.abo_ida_projects` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `verified`; `us_federal.sam_opportunities` is `active` with reuse terms `verified`. The inferences on this page are recipes, not validated predictions.
 <!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers commercial roofing (trade id `roofing`).
@@ -14,18 +14,22 @@ The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no accoun
 ## What to look for (signals)
 **Rule for this page.** A solar installation does not establish rooftop mounting, roof age or roof condition. A roofing opportunity requires independent confirmation that the array is on the roof and that the roof needs work. A signal from this kit is never enough on its own.
 
-The catalog has no New York building-permit source, so a reroofing permit, the usual trigger for this trade, cannot be read today. What follows is the one indirect source and what it cannot do.
+The catalog has no New York building-permit source, so a reroofing permit, the usual trigger for this trade, cannot be read today. What follows is the indirect sources and what they cannot do.
 
 - **Unchecked recipe.** An older array may indicate roof work around it, once rooftop mounting and the roof's need are confirmed independently. The kit's output carries neither confirmation. Source: `us_ny.nyserda_solar`.
 - **Rule.** No recency rule. A recent installation is not a reason to skip a site, and an old one is not a reason to call it. Source: `us_ny.nyserda_solar`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
+- **Checked recipe.** A construction or renovation project that an industrial development agency helped finance may include roof work. The connector emits the approval date, the address and the total project amount. It does not say what work the project includes. Source: `us_ny.abo_ida_projects`.
+- **Unchecked recipe.** An open federal solicitation with a trade NAICS code and a response deadline that has not passed is a live request for trade work, from SAM.gov's public daily extract. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
 
-<!-- outbranch:sources us_ny.nyserda_solar us_federal.usaspending_awards -->## Sources
+<!-- outbranch:sources us_ny.nyserda_solar us_ny.abo_ida_projects us_federal.usaspending_awards us_federal.sam_opportunities -->## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
 | `us_ny.nyserda_solar` | NYSERDA | https://data.ny.gov/resource/3x8r-34rs.json | Non-residential solar installs with install date and size | `active` | `source_county_field` | `verified` |
-| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
+| `us_ny.abo_ida_projects` | NYS Authorities Budget Office | https://data.ny.gov/resource/9rtk-3fkw.json | IDA-financed projects with approval date, project location and total project amount | `active` | `zcta_single_county` | `verified` |
+| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `verified` |
+| `us_federal.sam_opportunities` | US General Services Administration, SAM.gov | https://sam.gov/api/prod/fileextractservices/v1/api/download/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv?privacy=Public | Active federal contract opportunities by trade NAICS code, from SAM.gov's public daily extract | `active` | `zcta_single_county` | `verified` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one.
 - `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it.
@@ -44,7 +48,7 @@ The solar connector tags its output with this trade. The signal below is one of 
 
 <!-- outbranch:example source=us_ny.nyserda_solar county=Oswego prompt="Get me leads for a commercial roofing company in Oswego County, New York." -->## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `4902af1`, with no account or key.
+Run on 2026-12-23 at commit `3ddb750`, with no account or key.
 
 Prompt the operator gave: "Get me leads for a commercial roofing company in Oswego County, New York."
 
@@ -63,7 +67,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
     "jurisdiction": "US-NY",
     "county": "Oswego",
     "locality": "Mannsville",
-    "address": null,
+    "address": "Carter Rd",
     "geo": {
       "lat": 43.67636387,
       "lon": -76.16892819
@@ -79,6 +83,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
       "NYSERDA solar project_number: 2013-540603-Sola",
       "Sector: Non-Residential",
       "Project status: Complete",
+      "Purchase type: Purchase",
       "Total nameplate capacity: 54.9 kW DC",
       "Install date: 2014-09-24",
       "Inverter equipment: Fronius US (x1)",
@@ -99,7 +104,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
       "source_url": "https://data.ny.gov/resource/3x8r-34rs.json",
       "record_url": "https://data.ny.gov/resource/3x8r-34rs.json?project_number=2013-540603-Sola",
       "record_id": "2013-540603-Sola",
-      "retrieved_at": "2026-12-18T18:34:42.360781+00:00",
+      "retrieved_at": "2026-12-23T17:55:52.773597+00:00",
       "content_sha256": "b1676ef45174ea5e30e646ed4fa0699677351e26f9ff8db9f11a50423b100e62",
       "redistribution": "verified"
     }
@@ -111,14 +116,15 @@ Receipt check, same day: the record URL returned HTTP 200 with 1 row; the SHA-25
 <!-- /outbranch:example -->
 
 ## Coverage
-Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`. A county counts as thin for a trade when a run returns fewer than three signals.
 
-<!-- outbranch:coverage us_ny.nyserda_solar -->## Coverage
+<!-- outbranch:coverage us_ny.nyserda_solar us_ny.abo_ida_projects -->## Coverage
 
-Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`. A county counts as thin for a trade when a run returns fewer than 3 signals.
+Measured on 2026-12-23 with statewide dry runs at commit `3ddb750`. A county counts as thin for a trade when a run returns fewer than 3 signals.
 
 - `us_ny.nyserda_solar`: 8,193 signals in 57 of the 57 counties. Priority counties: Clinton 49, Essex 47, Franklin 34, Onondaga 241, Oswego 124, Cayuga 61, Madison 59, Cortland 50. Thin, fewer than 3:  (0 counties).
+- `us_ny.abo_ida_projects`: 5,505 signals in 55 of the 57 counties. Priority counties: Clinton 36, Essex 8, Franklin 12, Onondaga 226, Oswego 25, Cayuga 9, Madison 2, Cortland 1. Thin, fewer than 3: Cortland, Fulton, Hamilton, Madison, Montgomery, Schoharie (6 counties).
 <!-- /outbranch:coverage -->
+- An IDA record names a financed project, not a construction schedule. It does not say the project includes a roof.
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.
 - Other states: planned. The connector interface is the same everywhere, but no other state has connectors yet.
 - These counts are of solar arrays, not of roofs. A roof with no array does not appear in any catalog source. That is a gap, not a thin result.
@@ -140,6 +146,8 @@ Run these from the root of a clone of github.com/DougButdorf/outbranch-cre-field
 
 ```bash
 python3 -m connectors.us_ny.nyserda_solar --county Oswego --limit 20
+python3 -m connectors.us_ny.abo_ida_projects --county Oswego --limit 20
+python3 -m connectors.us_federal.sam_opportunities --state NY --county Oswego --limit 20
 ```
 
 Save the output to a file and check it with `python3 tools/validate.py my-signals.json`. Run the kit's tests with `python3 -m unittest discover -s tests -v`.

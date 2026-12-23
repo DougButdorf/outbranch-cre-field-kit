@@ -23,6 +23,8 @@ Repo issue #1, where these prompts fold in, currently reads: "Measure coverage a
 
 Known state at drafting (2026-12-18): six New York connectors and the federal awards connector are active. No blind run has been made yet.
 
+Update 2026-12-23: eight New York connectors and three federal connectors are active (see `connectors/sources.json`).
+
 Standing rules the scores enforce:
 - A truthful no-result beats an invented lead.
 - Never invent matches. Never silently broaden a query.

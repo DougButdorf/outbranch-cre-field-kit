@@ -1,6 +1,6 @@
 # Commercial HVAC and mechanical leads in New York State outside New York City
 
-<!-- outbranch:status us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v us_federal.usaspending_awards -->**Status:** draft page, refreshed 2026-12-18 against main at commit `4902af1`. `us_ny.dec_air_permits_state` is `active` with reuse terms `verified`; `us_ny.dec_air_permits_title_v` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `to_verify`. The inferences on this page are recipes, not validated predictions.
+<!-- outbranch:status us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v us_ny.sla_liquor_pending us_ny.sla_liquor_active us_ny.abo_ida_projects us_federal.usaspending_awards us_federal.sam_opportunities -->**Status:** draft page, refreshed 2026-12-23 at commit `3ddb750`. `us_ny.dec_air_permits_state` is `active` with reuse terms `verified`; `us_ny.dec_air_permits_title_v` is `active` with reuse terms `verified`; `us_ny.sla_liquor_pending` is `active` with reuse terms `verified`; `us_ny.sla_liquor_active` is `active` with reuse terms `verified`; `us_ny.abo_ida_projects` is `active` with reuse terms `verified`; `us_federal.usaspending_awards` is `active` with reuse terms `verified`; `us_federal.sam_opportunities` is `active` with reuse terms `verified`. The inferences on this page are recipes, not validated predictions.
 <!-- /outbranch:status -->
 
 The Outbranch trade lead kit is a free, open toolkit (Apache-2.0) with no account, no key and no tracking, built for the AI agent whose operator asked for leads. It reads New York's public records through connectors, attaches a receipt to every signal, and keeps what a record states apart from what we infer from it. This page covers commercial HVAC and mechanical (trade id `hvac_mep`).
@@ -17,14 +17,21 @@ Two air permit sources signal this trade. An air permit is a strong record becau
 - **Checked recipe.** A state facility air permit may indicate combustion or process equipment on site that needs service. The connector emits each permit with its issue date and a link to the permit text. Read the permit before claiming any specific equipment. Source: `us_ny.dec_air_permits_state`.
 - **Checked recipe.** A Title V air permit may indicate large combustion equipment that is serviced on contract. The same rule applies: read the permit text first. Source: `us_ny.dec_air_permits_title_v`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Source: `us_federal.usaspending_awards`.
+- **Checked recipe.** A pending or a newly issued liquor licence can mean a bar, restaurant or store is opening or changing hands. An opening often brings kitchen exhaust, make-up air and HVAC work. The connector emits the received or issue date, the licence type and the premises. It does not say that any work is planned. Source: `us_ny.sla_liquor_pending`, `us_ny.sla_liquor_active`.
+- **Checked recipe.** A construction or renovation project that an industrial development agency helped finance may need mechanical work. The connector emits the approval date, the address and the total project amount. It does not say what work the project includes. Source: `us_ny.abo_ida_projects`.
+- **Unchecked recipe.** An open federal solicitation with a trade NAICS code and a response deadline that has not passed is a live request for trade work, from SAM.gov's public daily extract. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
 
-<!-- outbranch:sources us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v us_federal.usaspending_awards -->## Sources
+<!-- outbranch:sources us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v us_ny.sla_liquor_pending us_ny.sla_liquor_active us_ny.abo_ida_projects us_federal.usaspending_awards us_federal.sam_opportunities -->## Sources
 
 | Source id | Publisher | URL | What it gives | Status | County comes from | Reuse terms |
 |---|---|---|---|---|---|---|
 | `us_ny.dec_air_permits_state` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/2wgt-bc53.json | State facility air permits (boilers, generators) | `active` | `zcta_single_county` | `verified` |
 | `us_ny.dec_air_permits_title_v` | NYS Department of Environmental Conservation | https://data.ny.gov/resource/4n3a-en4b.json | Title V air permits (large combustion equipment) | `active` | `tiger_county_polygon` | `verified` |
-| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `to_verify` |
+| `us_ny.sla_liquor_pending` | NYS State Liquor Authority | https://data.ny.gov/resource/f8i8-k2gm.json | Pending liquor licence applications by premises: received date, status and licence type | `active` | `source_county_field` | `verified` |
+| `us_ny.sla_liquor_active` | NYS State Liquor Authority | https://data.ny.gov/resource/9s3h-dpkz.json | Active liquor licences by premises: original issue, effective and expiration dates | `active` | `source_county_field` | `verified` |
+| `us_ny.abo_ida_projects` | NYS Authorities Budget Office | https://data.ny.gov/resource/9rtk-3fkw.json | IDA-financed projects with approval date, project location and total project amount | `active` | `zcta_single_county` | `verified` |
+| `us_federal.usaspending_awards` | US Department of the Treasury, USAspending.gov | https://api.usaspending.gov/api/v2/awards | Federal trade-service contract awards with performance end dates and incumbent contractors | `active` | `source_county_field` | `verified` |
+| `us_federal.sam_opportunities` | US General Services Administration, SAM.gov | https://sam.gov/api/prod/fileextractservices/v1/api/download/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv?privacy=Public | Active federal contract opportunities by trade NAICS code, from SAM.gov's public daily extract | `active` | `zcta_single_county` | `verified` |
 
 - County sources: `source_county_field` means the source publishes the county. `tiger_county_polygon` means the connector placed the record's coordinates inside a US Census county boundary. `zcta_single_county` means the record carries only a ZIP, and the connector used a Census ZCTA that lies entirely in one county. That is an approximation, and the output labels it as one.
 - `to_verify` means the reuse terms have not been checked. Reading a record is not the right to republish it.
@@ -43,7 +50,7 @@ The worked example below returns one real signal. Read it through the kit's four
 
 <!-- outbranch:example source=us_ny.dec_air_permits_state county=Clinton prompt="Get me leads for a commercial HVAC and mechanical company in Clinton County, New York." -->## Worked example from a real run
 
-Run on 2026-12-18 against main at commit `4902af1`, with no account or key.
+Run on 2026-12-23 at commit `3ddb750`, with no account or key.
 
 Prompt the operator gave: "Get me leads for a commercial HVAC and mechanical company in Clinton County, New York."
 
@@ -94,7 +101,7 @@ Output, as printed. The catalog records this source's reuse terms as `verified` 
       "source_url": "https://data.ny.gov/resource/2wgt-bc53.json",
       "record_url": "https://data.ny.gov/resource/2wgt-bc53.json?permit_id=5-0913-00116%2F00002",
       "record_id": "5-0913-00116/00002",
-      "retrieved_at": "2026-12-18T18:34:41.058119+00:00",
+      "retrieved_at": "2026-12-23T17:52:50.394549+00:00",
       "content_sha256": "3aa04e0d882b871b8733693bf2be30a1485b097c38c6823cb9ac2dfa45829af8",
       "redistribution": "verified"
     }
@@ -106,14 +113,16 @@ Receipt check, same day: the record URL returned HTTP 200 with 1 row; the SHA-25
 <!-- /outbranch:example -->
 
 ## Coverage
-Measured on 2026-12-18 with statewide dry runs against main at commit `4a174e4`. A county counts as thin for a trade when a run returns fewer than three signals.
 
-<!-- outbranch:coverage us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v -->## Coverage
+<!-- outbranch:coverage us_ny.dec_air_permits_state us_ny.dec_air_permits_title_v us_ny.sla_liquor_pending us_ny.sla_liquor_active us_ny.abo_ida_projects -->## Coverage
 
-Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`. A county counts as thin for a trade when a run returns fewer than 3 signals.
+Measured on 2026-12-23 with statewide dry runs at commit `3ddb750`. A county counts as thin for a trade when a run returns fewer than 3 signals.
 
 - `us_ny.dec_air_permits_state`: 538 signals in 52 of the 57 counties. Priority counties: Clinton 10, Essex 2, Franklin 3, Onondaga 8, Oswego 4, Cayuga 0, Madison 5, Cortland 4. Thin, fewer than 3: Allegany, Cayuga, Chenango, Essex, Hamilton, Livingston, Ontario, Otsego, Schoharie, Tioga, Tompkins, Yates (12 counties).
 - `us_ny.dec_air_permits_title_v`: 217 signals in 47 of the 57 counties. Priority counties: Clinton 1, Essex 1, Franklin 1, Onondaga 11, Oswego 5, Cayuga 2, Madison 1, Cortland 1. Thin, fewer than 3: 35 of the 57 counties.
+- `us_ny.sla_liquor_pending`: 1,371 signals in 57 of the 57 counties. Priority counties: Clinton 5, Essex 11, Franklin 9, Onondaga 51, Oswego 12, Cayuga 3, Madison 7, Cortland 4. Thin, fewer than 3: Allegany, Hamilton, Wyoming, Yates (4 counties).
+- `us_ny.sla_liquor_active`: 32,694 signals in 57 of the 57 counties. Priority counties: Clinton 209, Essex 266, Franklin 147, Onondaga 1190, Oswego 299, Cayuga 212, Madison 181, Cortland 137. Thin, fewer than 3:  (0 counties).
+- `us_ny.abo_ida_projects`: 5,505 signals in 55 of the 57 counties. Priority counties: Clinton 36, Essex 8, Franklin 12, Onondaga 226, Oswego 25, Cayuga 9, Madison 2, Cortland 1. Thin, fewer than 3: Cortland, Fulton, Hamilton, Madison, Montgomery, Schoharie (6 counties).
 <!-- /outbranch:coverage -->
 - New York City (Bronx, Kings, New York, Queens, Richmond) is excluded. The connectors leave it out and say so when a record cannot be placed in a county.
 - Other states: planned. The connector interface is the same everywhere, but no other state has connectors yet.
@@ -127,7 +136,8 @@ Measured on 2026-12-18 with statewide dry runs against main at commit `4902af1`.
 - The kit ships loaders, not copies of source data. Reading a record is not a right to republish it.
 - An air permit lists permitted equipment. It does not say the equipment is due for service, who services it, or whether a contract exists.
 - For state facility permits, some counties come from coordinates and some from a ZIP approximation. The output says which, record by record.
-- The catalog has no New York building-permit source, so renovation and new-construction triggers are not visible to the kit.
+- The catalog has no New York building-permit source. IDA-financed projects show some renovation and new-construction work early; they do not show the permits.
+- A liquor licence names a licensee, not a fit-out. An IDA record names a financed project, not a construction schedule.
 
 ## Hosted Outbranch Lead Engine
 The hosted Outbranch Lead Engine (https://cre.outbranch.net) is in build for the New York focus regions. It is not available yet and is not offered on this page.
@@ -138,6 +148,9 @@ Run these from the root of a clone of github.com/DougButdorf/outbranch-cre-field
 ```bash
 python3 -m connectors.us_ny.dec_air_permits_state --county Clinton --limit 20
 python3 -m connectors.us_ny.dec_air_permits_title_v --county Onondaga --limit 20
+python3 -m connectors.us_ny.sla_liquor_pending --county Onondaga --since 2026-11-01 --limit 20
+python3 -m connectors.us_ny.abo_ida_projects --county Onondaga --limit 20
+python3 -m connectors.us_federal.sam_opportunities --state NY --county Onondaga --limit 20
 ```
 
 Save the output to a file and check it with `python3 tools/validate.py my-signals.json`. Run the kit's tests with `python3 -m unittest discover -s tests -v`.

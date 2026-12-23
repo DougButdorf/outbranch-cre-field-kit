@@ -11,6 +11,11 @@ field published directly by USAspending.gov (``source_county_field``). For
 New York county queries, county FIPS codes are pushed server-side using the
 bundled Census TIGER county list.
 
+Ownership of the recipient name: USAspending.gov licenses its data for any use,
+commercial included, except D&B-owned data. Awards dated before 2022-04-04 may
+carry recipient business data from Dun & Bradstreet, so those signals carry a
+written D&B attribution line, as the terms require.
+
 Dry-run by default: prints an ``outbranch.trade_signal.v0`` JSON array to stdout.
 """
 
@@ -35,6 +40,7 @@ from connectors._common import (  # noqa: E402
     clean_zip,
     fetch_json,
     normalize_county,
+    organization_name,
     parse_since,
     run_connector_cli,
     utcnow_iso,
@@ -58,7 +64,15 @@ TRADES = ALL_FEDERAL_TRADES
 SUPPORTS_COUNTY_FILTER = True
 COUNTY_RESOLUTION = METHOD_SOURCE_FIELD
 AWARD_TYPE_CODES = ["A", "B", "C", "D"]
-
+# USAspending.gov's licensing terms allow any use except for D&B-owned data. Awards
+# dated before this day may carry recipient business name and address data that came
+# from Dun & Bradstreet, which may be used only with written attribution to D&B.
+DNB_CUTOFF = "2022-04-04"
+DNB_ATTRIBUTION = (
+    "D&B attribution: awards dated before 2022-04-04 may carry recipient business name and "
+    "address data from Dun & Bradstreet (D&B Open Data), as USAspending.gov's terms note. "
+    "D&B is the source of that data."
+)
 
 def _ny_county_fips3(county_name: str) -> str | None:
     target = normalize_county(county_name)
@@ -119,7 +133,9 @@ def normalize_row(
     agency_obj = award.get("awarding_agency") if isinstance(award.get("awarding_agency"), dict) else {}
     agency_name = clean_text(agency_obj.get("toptier_agency", {}).get("name") if isinstance(agency_obj.get("toptier_agency"), dict) else None)
     recip_obj = award.get("recipient") if isinstance(award.get("recipient"), dict) else {}
-    recipient_name = clean_text(recip_obj.get("recipient_name"))
+    # A recipient can be an individual; a name that could be one person's is left out.
+    recipient_name = organization_name(recip_obj.get("recipient_name"))
+    signed = clean_date(award.get("date_signed")) or start_date
 
     label = piid or award_uid
     if end_date:
@@ -149,6 +165,8 @@ def normalize_row(
         observed.append(f"Awarding agency: {agency_name}")
     if recipient_name:
         observed.append(f"Incumbent award recipient: {recipient_name}")
+    if recipient_name and (signed is None or signed < DNB_CUTOFF):
+        observed.append(DNB_ATTRIBUTION)
     if total_obligation is not None:
         observed.append(f"Total obligation: ${total_obligation:,.2f}")
     if start_date:
