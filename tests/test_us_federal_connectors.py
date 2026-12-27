@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
+import merge  # noqa: E402
 import validate  # noqa: E402
 from connectors.us_federal import (  # noqa: E402
     CONNECTORS,
@@ -393,6 +394,54 @@ class UsFederalConnectorsTest(unittest.TestCase):
         self.assertTrue(is_open("2026-12-27T22:00:00-05:00", now="2026-12-28T02:59:00Z"))
         self.assertFalse(is_open("2026-12-27T22:00:00-05:00", now="2026-12-28T03:01:00Z"))
         self.assertFalse(is_open("2026-12-28T01:00:00+09:00"))
+
+    def test_sam_calls_only_a_current_request_with_a_real_future_deadline_an_open_bid(self):
+        """Every current type against every kind of deadline, from the CSV through to the merged JSON."""
+        future = "2027-01-15T17:00:00-05:00"
+        deadlines = {
+            future: "open", "2027-01-15 22:00:00+00:00": "open", "2027-01-15T17:00:00Z": "open", "2027-01-15T17:00:00-0500": "open",
+            "2027-01-15T17:00:00.123-05:00": "open", "2027-01-15": "open", "2027-01-15T17:00:00": "open",
+            FIXED_TS[:10]: "unconfirmed", f"{FIXED_TS[:10]}T23:00:00": "unconfirmed", "": "unconfirmed",
+            "2027-01-15T27:99:00-05:00": "unconfirmed", "2027-01-15T17:00:00-99:00": "unconfirmed", "2027-01-15T": "unconfirmed",
+            "2027-01-15 5 PM": "unconfirmed", "2027-01-15 or later": "unconfirmed", "2027-02-30T17:00:00-05:00": "unconfirmed",
+            "2027-02-30": "unconfirmed", "01/15/2027": "unconfirmed", "TBD": "unconfirmed",
+            "2026-12-18T12:44:00-05:00": None, "2026-12-01": None, "2018-09-11T27:99:00-05:00": None,
+        }
+        types = {
+            "Solicitation": True, "Combined Synopsis/Solicitation": True, " solicitation ": True,
+            "Sources Sought": False, "Presolicitation": False, "Special Notice": False, "": False, "   ": False, "Something New": False,
+        }
+        for kind, asks in types.items():
+            for deadline, state in deadlines.items():
+                with self.subTest(kind=kind, deadline=deadline):
+                    rows = sam_csv([sam_row("syn-1", Type=kind, BaseType="Solicitation", ResponseDeadLine=deadline, PostedDate="2026-12-17")])
+                    found = list(sam_opportunities.fetch(state="NY", opener=csv_opener(rows), retrieved_at=FIXED_TS, synthetic=True))
+                    if state is None:
+                        self.assertEqual(found, [])
+                        continue
+                    lead = json.loads(json.dumps(merge.merge(found)))[0]
+                    self.assertEqual(validate.check_signal(lead, {"us_federal.sam_opportunities"}, "lead"), [])
+                    expected = "federal_advance_notice" if not asks else "federal_open_bid" if state == "open" else "federal_bid_notice_unconfirmed"
+                    self.assertEqual(lead["signal_type"], expected)
+                    self.assertEqual("asking for bids on this work now" in lead["inferred"]["demand"], expected == "federal_open_bid")
+
+    def test_sam_shows_a_missing_type_and_a_bad_deadline_as_what_they_are(self):
+        def lead(**over):
+            rows = sam_csv([sam_row("syn-1", PostedDate="2026-12-17", **over)])
+            return next(sam_opportunities.fetch(state="NY", opener=csv_opener(rows), retrieved_at=FIXED_TS, synthetic=True))
+
+        blank = lead(Type="", BaseType="Solicitation")
+        self.assertIn("First posted as: Solicitation. No current notice type is given", blank["observed"])
+        self.assertFalse(any(line.startswith("Notice type:") for line in blank["observed"]))
+        self.assertIn("no current notice type", blank["inferred"]["basis"])
+        self.assertNotIn("Solicitation", blank["why_now"].split("(")[0])
+        bad = lead(ResponseDeadLine="2027-01-15T27:99:00-05:00")
+        self.assertIn("Response deadline, as published, is not a real date and time: 2027-01-15T27:99:00-05:00", bad["observed"])
+        self.assertNotIn("2027-01-15", bad["why_now"])
+        self.assertIn("can't be read", bad["inferred"]["basis"])
+        # A notice first posted as an award stays out, and so does an unreadable deadline once the notice is archived.
+        self.assertEqual(self._sam_ids(sam_row("syn-1", Type="", BaseType="Award Notice")), [])
+        self.assertEqual(self._sam_ids(sam_row("syn-1", ResponseDeadLine="TBD", ArchiveDate="2026-12-01")), [])
 
     def test_sam_lists_a_solicitation_once_and_trusts_its_newest_notice(self):
         same = {"Sol#": "W1-SAME"}

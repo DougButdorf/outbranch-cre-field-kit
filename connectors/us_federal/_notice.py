@@ -7,6 +7,7 @@ for what they are.
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from typing import Any
 
@@ -36,26 +37,44 @@ ADVANCE_TYPES = {
 }
 
 
+# A date, then optionally a time, then optionally an offset. Anything else is not a deadline we can read.
+DEADLINE = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?")
+
+
 def deadline_state(deadline: Any, now: str) -> str:
-    """"open" or "passed" when that is certain, "unclear" on the last day without a full time, "none" without a date."""
+    """Whether a published deadline is still ahead.
+
+    "open" and "passed" are certain. "unclear" is the last day without a time and offset.
+    "none" is no deadline. "unreadable" is text that is not a real date or time, even when it
+    starts with a real date: it is never taken as open. It counts as passed if that date is past.
+    """
     raw = clean_text(deadline) or ""
-    # Python before 3.11 cannot read a "Z" ending.
+    if not raw:
+        return "none"
+    today, found = now[:10], DEADLINE.fullmatch(raw)
     try:
-        moment = datetime.fromisoformat(raw[:-1] + "+00:00" if raw.endswith("Z") else raw)
+        if not found:
+            raise ValueError(raw)
+        day, clock, offset = found.groups()
+        if offset:
+            offset = "+00:00" if offset == "Z" else offset if ":" in offset else f"{offset[:3]}:{offset[3:]}"
+        moment = datetime.fromisoformat(f"{day}T{clock}{offset or ''}" if clock else day)
     except ValueError:
-        moment = None
-    if moment is not None and moment.tzinfo is not None:
+        start = clean_date(raw)
+        return "passed" if start and start < today else "unreadable"
+    if moment.tzinfo is not None:
         at = datetime.fromisoformat(now.replace("Z", "+00:00"))
         return "passed" if moment < (at if at.tzinfo else at.replace(tzinfo=timezone.utc)) else "open"
-    day = clean_date(raw)
-    if day is None:
-        return "none"
-    return "passed" if day < now[:10] else "unclear" if day == now[:10] else "open"
+    return "passed" if day < today else "unclear" if day == today else "open"
 
 
-def describe_notice(notice_type: str | None, deadline: Any, now: str) -> dict[str, str]:
-    """The signal type and wording for a notice. An open bid needs a request for bids and time left to answer it."""
-    kind = (notice_type or "").strip().lower()
+def describe_notice(current_type: str | None, deadline: Any, now: str) -> dict[str, str]:
+    """The signal type and wording for a notice. An open bid needs a request for bids and time left to answer it.
+
+    Pass the type the notice has now. The type it was first posted as says nothing about today.
+    """
+    notice_type = clean_text(current_type)
+    kind = (notice_type or "").lower()
     state = deadline_state(deadline, now)
     if kind in BID_TYPES:
         if state == "open":
@@ -67,6 +86,7 @@ def describe_notice(notice_type: str | None, deadline: Any, now: str) -> dict[st
             }
         gap = {
             "none": "it gives no response deadline",
+            "unreadable": "its response deadline can't be read as a real date and time",
             "unclear": "its deadline is today and gives no full time",
             "passed": "its response deadline has passed",
         }[state]
@@ -78,7 +98,7 @@ def describe_notice(notice_type: str | None, deadline: Any, now: str) -> dict[st
         }
     demand, basis, step = ADVANCE_TYPES.get(kind, (
         "A federal agency posted a notice about this kind of work. The kit doesn't recognize the notice type, so it can't say whether bids are wanted.",
-        f"The notice type is recorded as {notice_type or 'nothing'}.",
+        f"The notice type is recorded as {notice_type}." if notice_type else "The record gives no current notice type.",
         "Open the notice and see what it asks for before acting on it.",
     ))
     return {"signal_type": ADVANCE, "demand": demand, "basis": basis, "next_step": step}

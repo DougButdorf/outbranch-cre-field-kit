@@ -216,12 +216,15 @@ def normalize_row(
     # removed from it before it is printed.
     title = truncate_text(strip_contact_details(record.get("Title")) or "", 200) or None
     solicitation = clean_text(record.get("Sol#"))
-    notice_type = clean_text(record.get("Type")) or clean_text(record.get("BaseType"))
+    notice_type = clean_text(record.get("Type"))
+    first_type = clean_text(record.get("BaseType"))
     agency = clean_text(record.get("Department/Ind.Agency"))
     sub_tier = clean_text(record.get("Sub-Tier"))
     office = clean_text(record.get("Office"))
     posted = clean_date(record.get("PostedDate"))
-    deadline = clean_date(record.get("ResponseDeadLine"))
+    published_deadline = clean_text(record.get("ResponseDeadLine"))
+    readable = deadline_state(published_deadline, retrieved_at) != "unreadable"
+    deadline = clean_date(published_deadline) if readable else None
     archive = clean_date(record.get("ArchiveDate"))
     naics_codes = extract_codes(record.get("NaicsCode"))
     classification = clean_text(record.get("ClassificationCode"))
@@ -250,6 +253,8 @@ def normalize_row(
     observed: list[str] = [f"SAM.gov NoticeId: {notice_id}"]
     if notice_type:
         observed.append(f"Notice type: {notice_type}")
+    if first_type and first_type != notice_type:
+        observed.append(f"First posted as: {first_type}" + ("" if notice_type else ". No current notice type is given"))
     if solicitation:
         observed.append(f"Solicitation number: {solicitation}")
     if title:
@@ -260,6 +265,8 @@ def normalize_row(
         observed.append(f"Posted date: {posted}")
     if deadline:
         observed.append(f"Response deadline: {deadline}")
+    elif published_deadline and not readable:
+        observed.append(f"Response deadline, as published, is not a real date and time: {truncate_text(strip_contact_details(published_deadline) or '', 60)}")
     if archive:
         observed.append(f"Archive date: {archive}")
     if naics_codes:
@@ -383,11 +390,14 @@ def fetch(
                     continue
                 seen_solicitations.add(key)
             # The extract keeps "active" notices for years after their deadline.
-            deadline = record.get("ResponseDeadLine")
-            if deadline_state(deadline if clean_date(deadline) else record.get("ArchiveDate"), ts) == "passed":
+            state = deadline_state(record.get("ResponseDeadLine"), ts)
+            if state in ("none", "unreadable"):
+                state = deadline_state(record.get("ArchiveDate"), ts)
+            if state == "passed":
                 continue
             if not _yes(record.get("Active")):
                 continue
+            # With no current type, a notice first posted as an award or similar still stays out.
             notice_type = clean_text(record.get("Type")) or clean_text(record.get("BaseType")) or ""
             if notice_type.lower() in CLOSED_TYPES:
                 continue

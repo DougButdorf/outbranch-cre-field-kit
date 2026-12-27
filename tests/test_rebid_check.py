@@ -136,7 +136,7 @@ class RebidCheckTest(unittest.TestCase):
                 self.assertNotRegex(sig["next_step"], "preparing a bid")
 
     def test_a_request_for_bids_without_a_confirmed_deadline_is_not_called_open(self):
-        for deadline, says in (("", "gives no response deadline"), ("soon", "gives no response deadline"), (NOW[:10], "deadline is today"), (f"{NOW[:10]}T17:00:00", "deadline is today")):
+        for deadline, says in (("", "gives no response deadline"), ("soon", "can't be read as a real date"), (NOW[:10], "deadline is today"), (f"{NOW[:10]}T17:00:00", "deadline is today")):
             with self.subTest(deadline):
                 sig = self.notice(ResponseDeadLine=deadline)
                 self.assertEqual(sig["signal_type"], "federal_bid_notice_unconfirmed")
