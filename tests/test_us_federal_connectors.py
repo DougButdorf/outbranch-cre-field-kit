@@ -371,6 +371,29 @@ class UsFederalConnectorsTest(unittest.TestCase):
         self.assertEqual(self._sam_ids(sam_row("syn-today", ResponseDeadLine=FIXED_TS[:10])), ["syn-today"])
         self.assertEqual(self._sam_ids(sam_row("syn-open-ended", ResponseDeadLine="", ArchiveDate="")), ["syn-open-ended"])
 
+    def test_sam_compares_a_same_day_deadline_to_the_minute(self):
+        def is_open(deadline, now="2026-12-27T19:00:00Z"):
+            rows = sam_csv([sam_row("syn-1", ResponseDeadLine=deadline)])
+            return bool(list(sam_opportunities.fetch(state="NY", opener=csv_opener(rows), retrieved_at=now, synthetic=True)))
+
+        for deadline, expected in (
+            ("2026-12-27 09:00:00+00:00", False),
+            ("2026-12-27T18:59:00Z", False),
+            ("2026-12-27 20:00:00+00:00", True),
+            ("2026-12-27T13:59:00-05:00", False),
+            ("2026-12-27T14:01:00-05:00", True),
+            # No usable time: open until the day is over.
+            ("2026-12-27", True),
+            ("2026-12-27T09:00:00", True),
+            ("2026-12-26", False),
+            ("2026-12-26T23:00:00", False),
+        ):
+            self.assertEqual(is_open(deadline), expected, deadline)
+        # Across midnight: 22:00 on the 27th in New York is 03:00 on the 28th in UTC, and the reverse in Tokyo.
+        self.assertTrue(is_open("2026-12-27T22:00:00-05:00", now="2026-12-28T02:59:00Z"))
+        self.assertFalse(is_open("2026-12-27T22:00:00-05:00", now="2026-12-28T03:01:00Z"))
+        self.assertFalse(is_open("2026-12-28T01:00:00+09:00"))
+
     def test_sam_lists_a_solicitation_once_and_trusts_its_newest_notice(self):
         same = {"Sol#": "W1-SAME"}
         self.assertEqual(self._sam_ids(sam_row("syn-new", **same), sam_row("syn-older", **{"Sol#": "w1-same"})), ["syn-new"])
@@ -416,6 +439,32 @@ class UsFederalConnectorsTest(unittest.TestCase):
         self.assertEqual(details, ["2027-02-01", "2027-09-30"], "looks up only what it shows")
         pages[:] = [ends]
         self.assertEqual(run(), ends[:3])
+
+    def test_awards_trust_the_record_over_the_search_list(self):
+        def found(start, end, ends_by="2027-12-27", **period):
+            search = lambda url, body: {"results": [{"generated_internal_id": "SYN_1", "End Date": "2027-04-30"}], "page_metadata": {"hasNext": False}}
+            detail = lambda url: {
+                "generated_unique_award_id": "SYN_1", "piid": "SYN-1", "date_signed": "2023-01-01",
+                "period_of_performance": {"start_date": start, "end_date": end, **period},
+                "place_of_performance": {"state_code": "NY", "county_name": "Onondaga"},
+                "latest_transaction_contract_data": {"naics": "561720"},
+            }
+            out = usaspending_awards.fetch(
+                state="NY", ends_by=ends_by, search_fetcher=search, detail_fetcher=detail, retrieved_at="2026-12-27T00:00:00Z", synthetic=True
+            )
+            return [s["event_date"] for s in out]
+
+        self.assertEqual(found("2023-01-01", "2027-04-30"), ["2027-04-30"])
+        self.assertEqual(found("2026-12-27", "2027-12-27"), ["2027-12-27"], "both edges count")
+        self.assertEqual(found("2023-01-01", "2027-05-31"), ["2027-05-31"], "the record's date is shown")
+        self.assertEqual(found(None, "2027-04-30"), ["2027-04-30"])
+        for start, end in (("2015-01-01", "2018-03-01"), ("2023-01-01", "2028-03-01"), ("2023-01-01", None), ("2027-04-01", "2027-04-30")):
+            self.assertEqual(found(start, end), [], (start, end))
+        self.assertEqual(found("2023-01-01", None, potential_end_date="2027-04-30"), [], "an option year is not the end date")
+        # Without --ends-by the window is open, but ended, undated and future contracts still stay out.
+        self.assertEqual(found("2023-01-01", "2028-03-01", ends_by=None), ["2028-03-01"])
+        for start, end in (("2015-01-01", "2018-03-01"), ("2023-01-01", None), ("2027-04-01", "2027-04-30")):
+            self.assertEqual(found(start, end, ends_by=None), [], (start, end))
 
     def test_sam_extract_cache_file_and_cli(self):
         rows = [sam_row("syn-0001"), sam_row("syn-0002")]

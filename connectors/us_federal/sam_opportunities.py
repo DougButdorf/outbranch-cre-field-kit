@@ -44,7 +44,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -184,7 +184,25 @@ def _yes(value: Any) -> bool:
     return str(value or "").strip().lower() == "yes"
 
 
-def _freshness(posted: str | None, deadline: str | None, retrieved_at: str) -> str:
+def _has_passed(deadline: Any, retrieved_at: str) -> bool:
+    """Whether a deadline is behind us. A published time with an offset is compared to the minute.
+
+    A date, or a time with no offset (whose zone is unknown), counts as open until that day ends.
+    """
+    raw = clean_text(deadline) or ""
+    # Python before 3.11 cannot read a "Z" ending.
+    try:
+        moment = datetime.fromisoformat(raw[:-1] + "+00:00" if raw.endswith("Z") else raw)
+    except ValueError:
+        moment = None
+    if moment is not None and moment.tzinfo is not None:
+        now = datetime.fromisoformat(retrieved_at.replace("Z", "+00:00"))
+        return moment < (now if now.tzinfo else now.replace(tzinfo=timezone.utc))
+    day = clean_date(raw)
+    return day is not None and day < retrieved_at[:10]
+
+
+def _freshness(posted: str | None, deadline: Any, retrieved_at: str) -> str:
     """Medium only for a recent notice whose deadline has not passed."""
     if not posted:
         return "low"
@@ -193,7 +211,7 @@ def _freshness(posted: str | None, deadline: str | None, retrieved_at: str) -> s
         age = (date.fromisoformat(today) - date.fromisoformat(posted)).days
     except ValueError:
         return "low"
-    if deadline and deadline < today:
+    if _has_passed(deadline, retrieved_at):
         return "low"
     return "medium" if 0 <= age <= FRESH_DAYS else "low"
 
@@ -313,7 +331,7 @@ def normalize_row(
             "a trade NAICS code and a deadline that has not passed indicates a buying need. "
             "Most are competed among contractors registered in SAM.gov."
         ),
-        confidence=_freshness(posted, deadline, retrieved_at),
+        confidence=_freshness(posted, record.get("ResponseDeadLine"), retrieved_at),
         next_step=(
             "Open the notice page, read the statement of work, the attachments and the "
             "set-aside eligibility, and confirm the deadline before bidding or approaching "
@@ -389,8 +407,8 @@ def fetch(
                     continue
                 seen_solicitations.add(key)
             # The extract keeps "active" notices for years after their deadline.
-            closes = clean_date(record.get("ResponseDeadLine")) or clean_date(record.get("ArchiveDate"))
-            if closes and closes < ts[:10]:
+            deadline = record.get("ResponseDeadLine")
+            if _has_passed(deadline if clean_date(deadline) else record.get("ArchiveDate"), ts):
                 continue
             if not _yes(record.get("Active")):
                 continue

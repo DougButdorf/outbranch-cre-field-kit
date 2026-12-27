@@ -5,7 +5,7 @@
 
 Two signals are the same opportunity when they have the same signal id, or when two different
 sources share a trade and either a contract or solicitation number or a street address in the
-same county. The stronger signal stays, and the other's reason and receipt are added to its
+same town and county. Without a town on both records, an address alone never merges them. The stronger signal stays, and the other's reason and receipt are added to its
 `observed` list, so no evidence is lost. Two records from one source are never merged on
 address alone, because one site can have two contracts.
 """
@@ -39,8 +39,11 @@ def _keys(sig: dict[str, Any]) -> set[tuple[str, ...]]:
                 keys.add(("number", number))
     address = re.sub(r"[^A-Z0-9 ]", " ", str(sig.get("address") or "").upper()).split()
     # A street with no building number is too loose to call the same site.
-    if sig.get("county") and address and address[0][0].isdigit():
-        keys.add(("site", str(sig["jurisdiction"]), str(sig["county"]).upper(), " ".join(SHORT.get(w, w) for w in address)))
+    town = re.sub(r"[^A-Z0-9 ]", " ", str(sig.get("locality") or "").upper()).split()
+    if town[1:2] == ["OF"] and town[0] in ("CITY", "TOWN", "VILLAGE"):
+        town = town[2:]
+    if sig.get("county") and town and address and address[0][0].isdigit():
+        keys.add(("site", str(sig["jurisdiction"]), str(sig["county"]).upper(), " ".join(town), " ".join(SHORT.get(w, w) for w in address)))
     return keys
 
 

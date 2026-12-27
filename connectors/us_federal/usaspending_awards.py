@@ -230,6 +230,17 @@ def _default_detail_fetcher(url: str) -> Any:
     return fetch_json(url)
 
 
+def _is_running(award: dict[str, Any], today: str, ends_by: str | None) -> bool:
+    """Whether the award's own record says it is under way now and, if asked, ends in time.
+
+    The search list can disagree with the record, and the record is what the receipt proves. An
+    award with no stated end date is left out: a signing or start date never stands in for one.
+    """
+    period = award.get("period_of_performance") if isinstance(award.get("period_of_performance"), dict) else {}
+    start, end = clean_date(period.get("start_date")), clean_date(period.get("end_date"))
+    return end is not None and today <= end <= (ends_by or end) and (start is None or start <= today)
+
+
 def fetch(
     county: str | None = None,
     since: str | None = None,
@@ -319,6 +330,8 @@ def fetch(
                 continue
             detail = detail_fetcher(_record_url(uid))
             if not isinstance(detail, dict):
+                continue
+            if not _is_running(detail, ts[:10], last_day):
                 continue
             sig = normalize_row(detail, retrieved_at=ts, synthetic=synthetic)
             if sig is None:

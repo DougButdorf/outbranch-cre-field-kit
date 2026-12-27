@@ -20,7 +20,7 @@ SECTORS = json.loads((ROOT / "coverage/sectors.json").read_text(encoding="utf-8"
 
 def signal(source, record, **over):
     sig = copy.deepcopy(EXAMPLE[0] if isinstance(EXAMPLE, list) else EXAMPLE["signals"][0])
-    sig.update(signal_id=f"{source}:{record}", jurisdiction="US-NY", county="Onondaga", address="100 Example Street", trades=["hvac_mep"], why_now=f"{source} says so.")
+    sig.update(signal_id=f"{source}:{record}", jurisdiction="US-NY", county="Onondaga", address="100 Example Street", locality="Syracuse", trades=["hvac_mep"], why_now=f"{source} says so.")
     sig["receipt"].update(source_id=source, record_id=record)
     sig.update(over)
     return sig
@@ -42,6 +42,15 @@ class MergeTest(unittest.TestCase):
         lost = {A, B} - {merged[0]["signal_id"].split(":")[0]}
         self.assertIn(f"Also in {lost.pop()}", text)
 
+    def test_a_town_written_two_ways_is_still_one_site(self):
+        self.assertEqual(len(merge.merge([signal(A, "1"), signal(B, "2", locality="City of SYRACUSE")])), 1)
+        self.assertEqual(len(merge.merge([signal(A, "1", locality=None), signal(B, "2", locality=None)])), 2)
+
+    def test_a_shared_contract_number_does_not_need_a_town(self):
+        number = ["Solicitation number: W911S2-23-U-0001"]
+        pair = [signal(A, "1", observed=number), signal(B, "2", observed=number, locality="Camillus")]
+        self.assertEqual(len(merge.merge(pair)), 1)
+
     def test_one_solicitation_in_two_sources_is_one_lead(self):
         bid = signal("us_federal.sam_opportunities", "1", address=None, observed=["Solicitation number: W911S2-23-U-0001"])
         award = signal("us_federal.usaspending_awards", "2", address=None, observed=["Contract award ID (PIID): W911S223U0001"])
@@ -55,6 +64,8 @@ class MergeTest(unittest.TestCase):
         for other in (
             signal(B, "2", address="102 Example Street"),
             signal(B, "2", county="Oswego"),
+            signal(B, "2", locality="Camillus"),
+            signal(B, "2", locality=None),
             signal(B, "2", trades=["roofing"]),
             signal(B, "2", address=None),
             signal(A, "2"),
