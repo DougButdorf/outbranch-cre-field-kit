@@ -18,7 +18,7 @@ One source signals this trade: the state's record of non-residential solar insta
 - **Rule.** The date used is the installation date, never an application date. Where only an application date exists, the signal says so. Source: `us_ny.nyserda_solar`.
 - **Rule.** Array size alone does not show that maintenance is outsourced. Size is carried as an observed fact only. Source: `us_ny.nyserda_solar`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Each result shows how the last award was made and the reasons it may not be rebid. Source: `us_federal.usaspending_awards`.
-- **Unchecked recipe.** An open federal solicitation with a trade NAICS code and a response deadline that has not passed is a live request for trade work, from SAM.gov's public daily extract. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
+- **Unchecked recipe.** A federal notice with a trade NAICS code, from SAM.gov's public daily extract. It is a request for bids only when its `signal_type` is `federal_open_bid`. The others are market research, plans, news, or requests whose deadline is not confirmed. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
 
 <!-- outbranch:sources us_ny.nyserda_solar us_federal.usaspending_awards us_federal.sam_opportunities -->## Sources
 

@@ -44,7 +44,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -66,6 +66,7 @@ from connectors._common import (  # noqa: E402
     truncate_text,
     utcnow_iso,
 )
+from connectors.us_federal._notice import deadline_state, describe_notice  # noqa: E402
 from connectors.us_federal._naics import (  # noqa: E402
     add_trade_argument,
     naics_for_trade,
@@ -87,7 +88,6 @@ SOURCE_URL = (
 DATA_SERVICES_URL = "https://sam.gov/data-services"
 ID_FIELD = "NoticeId"
 TRADES = ALL_FEDERAL_TRADES
-SIGNAL_TYPE = "federal_opportunity_active"
 SUPPORTS_COUNTY_FILTER = True
 COUNTY_RESOLUTION = METHOD_ZCTA_SINGLE_COUNTY
 COUNTY_CLI_NOTE = (
@@ -184,24 +184,6 @@ def _yes(value: Any) -> bool:
     return str(value or "").strip().lower() == "yes"
 
 
-def _has_passed(deadline: Any, retrieved_at: str) -> bool:
-    """Whether a deadline is behind us. A published time with an offset is compared to the minute.
-
-    A date, or a time with no offset (whose zone is unknown), counts as open until that day ends.
-    """
-    raw = clean_text(deadline) or ""
-    # Python before 3.11 cannot read a "Z" ending.
-    try:
-        moment = datetime.fromisoformat(raw[:-1] + "+00:00" if raw.endswith("Z") else raw)
-    except ValueError:
-        moment = None
-    if moment is not None and moment.tzinfo is not None:
-        now = datetime.fromisoformat(retrieved_at.replace("Z", "+00:00"))
-        return moment < (now if now.tzinfo else now.replace(tzinfo=timezone.utc))
-    day = clean_date(raw)
-    return day is not None and day < retrieved_at[:10]
-
-
 def _freshness(posted: str | None, deadline: Any, retrieved_at: str) -> str:
     """Medium only for a recent notice whose deadline has not passed."""
     if not posted:
@@ -211,7 +193,7 @@ def _freshness(posted: str | None, deadline: Any, retrieved_at: str) -> str:
         age = (date.fromisoformat(today) - date.fromisoformat(posted)).days
     except ValueError:
         return "low"
-    if _has_passed(deadline, retrieved_at):
+    if deadline_state(deadline, retrieved_at) == "passed":
         return "low"
     return "medium" if 0 <= age <= FRESH_DAYS else "low"
 
@@ -302,6 +284,8 @@ def normalize_row(
         "that a business outside the listed set-aside may bid. Read the notice itself."
     )
 
+    notice = describe_notice(notice_type, record.get("ResponseDeadLine"), retrieved_at)
+
     receipt = build_receipt(
         source_id=SOURCE_ID,
         source_url=SOURCE_URL,
@@ -321,22 +305,14 @@ def normalize_row(
         address=address,
         geo=None,
         trades=trades_for_naics(naics_codes),
-        signal_type=SIGNAL_TYPE,
+        signal_type=notice["signal_type"],
         event_date=posted,
         why_now=why_now,
         observed=observed,
-        demand="Active federal trade-service solicitation to bid on, or a prime contractor to subcontract under",
-        basis=(
-            "SAM.gov publishes active federal solicitations by NAICS code. An open notice with "
-            "a trade NAICS code and a deadline that has not passed indicates a buying need. "
-            "Most are competed among contractors registered in SAM.gov."
-        ),
+        demand=notice["demand"],
+        basis=notice["basis"],
         confidence=_freshness(posted, record.get("ResponseDeadLine"), retrieved_at),
-        next_step=(
-            "Open the notice page, read the statement of work, the attachments and the "
-            "set-aside eligibility, and confirm the deadline before bidding or approaching "
-            "listed primes."
-        ),
+        next_step=notice["next_step"],
         receipt=receipt,
         synthetic=synthetic,
     )
@@ -408,7 +384,7 @@ def fetch(
                 seen_solicitations.add(key)
             # The extract keeps "active" notices for years after their deadline.
             deadline = record.get("ResponseDeadLine")
-            if _has_passed(deadline if clean_date(deadline) else record.get("ArchiveDate"), ts):
+            if deadline_state(deadline if clean_date(deadline) else record.get("ArchiveDate"), ts) == "passed":
                 continue
             if not _yes(record.get("Active")):
                 continue
@@ -467,7 +443,7 @@ def main(argv: list[str] | None = None) -> int:
     return run_connector_cli(
         source_id=SOURCE_ID,
         description=(
-            "Fetch active SAM.gov trade-service contract opportunities from the public "
+            "Fetch SAM.gov trade-service notices, open bids and earlier notices, from the public "
             "extract as outbranch.trade_signal.v0 JSON."
         ),
         fetch_fn=fetch,

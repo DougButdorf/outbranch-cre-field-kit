@@ -54,7 +54,7 @@ Signals go to stdout as JSON. Notes go to stderr. The default `--limit` is 100. 
 | `us_ny.sla_liquor_pending` | Pending liquor licence applications: received date, status, premises | that any fit-out or construction is planned |
 | `us_ny.sla_liquor_active` | Active liquor licences: original issue, effective and expiration dates | that a new licence means a new operator or a new premises |
 | `us_federal.usaspending_awards` | Federal trade-service contract awards with end dates and incumbent contractors | that a contract will be competed again |
-| `us_federal.sam_opportunities` | Open federal solicitations by trade NAICS code, from SAM.gov's public daily extract | the scope, the attachments or the contacts; read the notice |
+| `us_federal.sam_opportunities` | Open federal bids and earlier notices, each named for what it is, by trade NAICS code, from SAM.gov's public daily extract | the scope, the attachments or the contacts; read the notice |
 | `us_federal.usac_erate_470` | Certified E-Rate Form 470s that request Category Two services | a bid due date, a budget, or that a firm outside the E-Rate program may bid |
 
 The five `planned` sources are four Authorities Budget Office procurement datasets and OSHA inspections. The procurement datasets have no county for where the work is done, so the kit cannot place their records or keep New York City out. OSHA needs an API key. The `restricted` source is the cooling tower registry, whose publisher limits it to statistical reporting and analysis.

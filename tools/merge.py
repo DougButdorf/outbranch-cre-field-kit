@@ -5,8 +5,8 @@
 
 Two signals are the same opportunity when they have the same signal id, or when two different
 sources share a trade and either a contract or solicitation number or a street address in the
-same town and county. Without a town on both records, an address alone never merges them. The stronger signal stays, and the other's reason and receipt are added to its
-`observed` list, so no evidence is lost. Two records from one source are never merged on
+same town and county. Without a town on both records, an address alone never merges them. The stronger signal stays, and everything the other says is added to it, marked with
+that record's id, so no evidence is lost and no old restriction reads as a new one. Two records from one source are never merged on
 address alone, because one site can have two contracts.
 """
 
@@ -47,17 +47,26 @@ def _keys(sig: dict[str, Any]) -> set[tuple[str, ...]]:
     return keys
 
 
-def _strength(sig: dict[str, Any]) -> tuple[bool, bool, str]:
-    # A current notice leads. An ending contract never stands in for one.
-    return (sig.get("signal_type") == "federal_opportunity_active", (sig.get("inferred") or {}).get("confidence") == "medium", str(sig.get("event_date") or ""))
+# What an agency is asking for now outranks how an old contract was awarded.
+RANK = {"federal_open_bid": 3, "federal_bid_notice_unconfirmed": 2, "federal_advance_notice": 1}
+
+
+def _strength(sig: dict[str, Any]) -> tuple[int, bool, str]:
+    inferred = sig.get("inferred") or {}
+    return (RANK.get(str(sig.get("signal_type")), 0), inferred.get("confidence") == "medium", str(sig.get("event_date") or ""))
 
 
 def _absorb(kept: dict[str, Any], other: dict[str, Any]) -> None:
-    receipt = other.get("receipt") or {}
+    """Add everything the other record says, marked as its own, so none of it reads as a fact about this one."""
+    receipt, inferred = other.get("receipt") or {}, other.get("inferred") or {}
     where = receipt.get("record_url") or receipt.get("source_url")
+    mark = f"[{other['signal_id']}]"
     kept["observed"].append(
-        f"Also in {_source(other)}: {other.get('why_now')} Record {receipt.get('record_id')}, {where}, SHA-256 {receipt.get('content_sha256')}"
+        f"Also in {_source(other)}: {other.get('why_now')} Record {receipt.get('record_id')}, {where}, SHA-256 {receipt.get('content_sha256')}. "
+        f"Lines marked {mark} are about that record only."
     )
+    kept["observed"].extend(f"{mark} {line}" for line in other.get("observed") or [])
+    kept["inferred"]["basis"] += f" {mark} About that record only: {inferred.get('demand')} {inferred.get('basis')}"
 
 
 def merge(signals: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -67,7 +76,7 @@ def merge(signals: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if sig["signal_id"] in seen:
             continue
         seen.add(sig["signal_id"])
-        sig = {**sig, "observed": list(sig.get("observed") or [])}
+        sig = {**sig, "observed": list(sig.get("observed") or []), "inferred": dict(sig["inferred"])}
         keys, source = _keys(sig), _source(sig)
         for first, first_keys, sources in kept:
             if source not in sources and first_keys & keys and set(first["trades"]) & set(sig["trades"]):

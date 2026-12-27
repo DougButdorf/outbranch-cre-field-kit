@@ -18,7 +18,7 @@ One source signals this trade: the state's bulk storage registry. An active faci
 - **Rule.** The connector emits no event date for these records. It cannot say a facility is newly active, or that a test is due. Source: `us_ny.dec_bulk_storage`.
 - **Rule.** Capacity is not reported. The dataset lists one row per tank and material, so neither one row nor a sum is a reliable facility capacity. Source: `us_ny.dec_bulk_storage`.
 - **Unchecked recipe.** A federal contract for this trade at a New York facility, with a period of performance that is ending, may indicate a renewal, a re-compete, or an incumbent looking to subcontract. This is incumbent and contract-expiration research, not open bids. Each result shows how the last award was made and the reasons it may not be rebid. Source: `us_federal.usaspending_awards`.
-- **Unchecked recipe.** An open federal solicitation with a trade NAICS code and a response deadline that has not passed is a live request for trade work, from SAM.gov's public daily extract. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
+- **Unchecked recipe.** A federal notice with a trade NAICS code, from SAM.gov's public daily extract. It is a request for bids only when its `signal_type` is `federal_open_bid`. The others are market research, plans, news, or requests whose deadline is not confirmed. The notice itself must be read for scope, attachments and set-aside eligibility. Source: `us_federal.sam_opportunities`.
 
 <!-- outbranch:sources us_ny.dec_bulk_storage us_federal.usaspending_awards us_federal.sam_opportunities -->## Sources
 
