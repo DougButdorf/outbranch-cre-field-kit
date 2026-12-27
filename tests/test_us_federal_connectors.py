@@ -401,6 +401,19 @@ class UsFederalConnectorsTest(unittest.TestCase):
         deadlines = {
             future: "open", "2027-01-15 22:00:00+00:00": "open", "2027-01-15T17:00:00Z": "open", "2027-01-15T17:00:00-0500": "open",
             "2027-01-15T17:00:00.123-05:00": "open", "2027-01-15": "open", "2027-01-15T17:00:00": "open",
+            # Real offsets, in both forms and at both ends of the world.
+            "2027-01-15T17:00:00+05:30": "open", "2027-01-15T17:00:00+0530": "open", "2027-01-15T17:00:00-03:30": "open",
+            "2027-01-15T17:00:00+14:00": "open", "2027-01-15T17:00:00-12:00": "open", "2027-01-15T17:00-05:00": "open",
+            # Offsets that don't exist, which Python would quietly turn into other ones.
+            "2027-01-15T17:00:00-05:99": "unconfirmed", "2027-01-15T17:00:00+0060": "unconfirmed", "2027-01-15T17:00:00+05:60": "unconfirmed",
+            "2027-01-15T17:00:00+14:01": "unconfirmed", "2027-01-15T17:00:00-12:30": "unconfirmed", "2027-01-15T17:00:00+24:00": "unconfirmed",
+            "2027-01-15T17:00:00-5:00": "unconfirmed", "2027-01-15T24:00:00-05:00": "unconfirmed", "2027-01-15T17:00:60-05:00": "unconfirmed",
+            "9999-12-31": "unconfirmed",
+            # Checked at 12:45:00 in New York. Equal has passed, and a fraction of a second counts.
+            "2026-12-18T12:45:00-05:00": None, "2026-12-18T17:45:00Z": None, "2026-12-18T12:45:00.000-05:00": None, "2026-12-18T12:44:59.999999-05:00": None,
+            "2026-12-18T12:45:00.000001-05:00": "open", "2026-12-18T12:45:00.5-05:00": "open", "2026-12-18T12:45:01-05:00": "open",
+            # No offset: open or passed only when that is true on every clock.
+            "2026-12-19T12:00:00": "open", "2026-12-19T01:00:00": "unconfirmed", "2026-12-18T05:00:00": None, "2026-12-20": "open", "2026-12-17": None,
             FIXED_TS[:10]: "unconfirmed", f"{FIXED_TS[:10]}T23:00:00": "unconfirmed", "": "unconfirmed",
             "2027-01-15T27:99:00-05:00": "unconfirmed", "2027-01-15T17:00:00-99:00": "unconfirmed", "2027-01-15T": "unconfirmed",
             "2027-01-15 5 PM": "unconfirmed", "2027-01-15 or later": "unconfirmed", "2027-02-30T17:00:00-05:00": "unconfirmed",

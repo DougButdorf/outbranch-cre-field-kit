@@ -8,7 +8,7 @@ for what they are.
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from connectors._common import clean_date, clean_text
@@ -38,34 +38,58 @@ ADVANCE_TYPES = {
 
 
 # A date, then optionally a time, then optionally an offset. Anything else is not a deadline we can read.
-DEADLINE = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?")
+DEADLINE = re.compile(
+    r"(?P<day>\d{4}-\d{2}-\d{2})"
+    r"(?:[T ](?P<hour>[01]\d|2[0-3]):(?P<minute>[0-5]\d)(?::(?P<second>[0-5]\d)(?:\.(?P<fraction>\d+))?)?"
+    r"(?P<offset>Z|[+-](?:0\d|1[0-4]):?[0-5]\d)?)?",
+    re.ASCII,
+)
+# The earliest and latest clocks on Earth. A time with no offset could be on either.
+EARLIEST, LATEST = timezone(timedelta(hours=14)), timezone(timedelta(hours=-12))
+
+
+def _bounds(raw: str) -> tuple[datetime, datetime]:
+    """The earliest and latest moment a published deadline could mean. Raises ValueError when it isn't a real one."""
+    found = DEADLINE.fullmatch(raw)
+    if not found:
+        raise ValueError(raw)
+    day = datetime.strptime(found["day"], "%Y-%m-%d")
+    if found["hour"] is None:
+        # Any time that day, on any clock.
+        return day.replace(tzinfo=EARLIEST), (day + timedelta(days=1)).replace(tzinfo=LATEST)
+    moment = day.replace(
+        hour=int(found["hour"]), minute=int(found["minute"]), second=int(found["second"] or 0),
+        microsecond=int((found["fraction"] or "")[:6].ljust(6, "0")),
+    )
+    offset = found["offset"]
+    if offset is None:
+        return moment.replace(tzinfo=EARLIEST), moment.replace(tzinfo=LATEST)
+    ahead = timedelta() if offset == "Z" else timedelta(hours=int(offset[1:3]), minutes=int(offset[-2:]))
+    zone = timezone(-ahead if offset[0] == "-" else ahead)
+    if not timedelta(hours=-12) <= zone.utcoffset(None) <= timedelta(hours=14):
+        raise ValueError(raw)
+    return moment.replace(tzinfo=zone), moment.replace(tzinfo=zone)
 
 
 def deadline_state(deadline: Any, now: str) -> str:
-    """Whether a published deadline is still ahead.
+    """Whether a published deadline is still ahead of `now`.
 
-    "open" and "passed" are certain. "unclear" is the last day without a time and offset.
-    "none" is no deadline. "unreadable" is text that is not a real date or time, even when it
-    starts with a real date: it is never taken as open. It counts as passed if that date is past.
+    "open" and "passed" are certain: a deadline equal to `now` has passed. "unclear" has no full time
+    and offset, and is too close to tell. "none" is no deadline. "unreadable" is text that is not a
+    real date or time, even when it starts with a real date: it is never taken as open. It counts as
+    passed if that date is past.
     """
     raw = clean_text(deadline) or ""
     if not raw:
         return "none"
-    today, found = now[:10], DEADLINE.fullmatch(raw)
+    at = datetime.fromisoformat(now.replace("Z", "+00:00"))
+    at = (at if at.tzinfo else at.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
     try:
-        if not found:
-            raise ValueError(raw)
-        day, clock, offset = found.groups()
-        if offset:
-            offset = "+00:00" if offset == "Z" else offset if ":" in offset else f"{offset[:3]}:{offset[3:]}"
-        moment = datetime.fromisoformat(f"{day}T{clock}{offset or ''}" if clock else day)
-    except ValueError:
+        first, last = (moment.astimezone(timezone.utc) for moment in _bounds(raw))
+    except (ValueError, OverflowError):
         start = clean_date(raw)
-        return "passed" if start and start < today else "unreadable"
-    if moment.tzinfo is not None:
-        at = datetime.fromisoformat(now.replace("Z", "+00:00"))
-        return "passed" if moment < (at if at.tzinfo else at.replace(tzinfo=timezone.utc)) else "open"
-    return "passed" if day < today else "unclear" if day == today else "open"
+        return "passed" if start and start < now[:10] else "unreadable"
+    return "open" if first > at else "passed" if last <= at else "unclear"
 
 
 def describe_notice(current_type: str | None, deadline: Any, now: str) -> dict[str, str]:
@@ -87,7 +111,7 @@ def describe_notice(current_type: str | None, deadline: Any, now: str) -> dict[s
         gap = {
             "none": "it gives no response deadline",
             "unreadable": "its response deadline can't be read as a real date and time",
-            "unclear": "its deadline is today and gives no full time",
+            "unclear": "its deadline is too close to confirm without a time and offset",
             "passed": "its response deadline has passed",
         }[state]
         return {
