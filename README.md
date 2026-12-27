@@ -69,7 +69,7 @@ See [SKILL.md](SKILL.md) and [llms.txt](llms.txt).
 
 ## Outbranch Lead Engine
 
-This kit stays useful on its own. The hosted [Outbranch Lead Engine](https://cre.outbranch.net) adds proprietary enrichment, ranking, monitoring and delivery for a trade and territory, on the same terms for people and authorized agents. It is in build for New York outside NYC and not available yet. Nothing in this repo claims live coverage, validated accuracy or available territories.
+This kit stays useful on its own. Outbranch also sells [exclusive leads](https://cre.outbranch.net/lead-engine): one company per sector and market, in New York outside New York City. Any agent can check a pair without an account at `https://cre.outbranch.net/lead-engine/offers.json`. Only a status of `eligible` means it can be bought. The kit itself never calls home: an agent makes that check only when it follows step 8 of [SKILL.md](SKILL.md).
 
 ## Also here
 

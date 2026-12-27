@@ -74,7 +74,7 @@ def sam_row(notice_id, **overrides):
         {
             "NoticeId": notice_id,
             "Title": "Synthetic Chiller Maintenance; questions to " + PII[1] + " or " + PII[2],
-            "Sol#": "SYN-SOL-26-001",
+            "Sol#": f"SOL-{notice_id}",
             "Department/Ind.Agency": "DEPARTMENT OF EXAMPLE AFFAIRS",
             "PostedDate": "2026-12-10 12:00:00",
             "Type": "Solicitation",
@@ -186,7 +186,11 @@ class UsFederalConnectorsTest(unittest.TestCase):
     def test_naics_mapping_and_state_validation(self):
         self.assertEqual(_naics.trades_for_naics(["238220"]), ["hvac_mep", "water_treatment"])
         self.assertEqual(_naics.trades_for_naics(["238160", "238210"]), ["roofing", "solar_electrical"])
-        self.assertEqual(_naics.trades_for_naics(["561720"]), ["general"])
+        self.assertEqual(_naics.trades_for_naics(["561720"]), ["commercial_cleaning"])
+        self.assertEqual(_naics.trades_for_naics(["561730"]), ["landscaping", "snow_paving"])
+        self.assertEqual(_naics.naics_for_trade("roofing"), ["238160"])
+        with self.assertRaises(ValueError):
+            _naics.naics_for_trade("plumbing")
         self.assertEqual(_naics.trades_for_naics(["999999"]), ["general"])
         self.assertEqual(_naics.normalize_state("ny"), "NY")
         with self.assertRaises(ValueError):
@@ -218,10 +222,10 @@ class UsFederalConnectorsTest(unittest.TestCase):
                 synthetic=True,
             )
         )
-        # Award notices, inactive notices, other NAICS, New York City and unresolved ZIPs are left out.
+        # Award notices, inactive and expired notices, other NAICS, New York City and unresolved ZIPs are left out.
         self.assertEqual(
             [s["signal_id"] for s in ny],
-            ["us_federal.sam_opportunities:syn-0001", "us_federal.sam_opportunities:syn-expired"],
+            ["us_federal.sam_opportunities:syn-0001"],
         )
         sig = ny[0]
         self._assert_strict_signal(sig, rows[0])
@@ -239,9 +243,6 @@ class UsFederalConnectorsTest(unittest.TestCase):
         self.assertTrue(any("zcta_single_county" in o for o in sig["observed"]))
         # The street-address column is free text that can hold a name, so it is not printed.
         self.assertIsNone(sig["address"])
-        # An expired deadline keeps the signal but at low confidence.
-        self.assertEqual(ny[1]["inferred"]["confidence"], "low")
-
         # No contact detail or free text from the extract is ever emitted.
         serialized = json.dumps(ny)
         for sentinel in PII:
@@ -270,7 +271,7 @@ class UsFederalConnectorsTest(unittest.TestCase):
         )
         self.assertEqual(
             [(s["jurisdiction"], s["county"]) for s in nationwide],
-            [("US-NY", "Onondaga"), ("US-NY", "New York"), ("US-NY", None), ("US-OH", None), ("US-NY", "Onondaga")],
+            [("US-NY", "Onondaga"), ("US-NY", "New York"), ("US-NY", None), ("US-OH", None)],
         )
         county_only = list(
             sam_opportunities.fetch(
@@ -282,7 +283,7 @@ class UsFederalConnectorsTest(unittest.TestCase):
                 synthetic=True,
             )
         )
-        self.assertEqual([s["receipt"]["record_id"] for s in county_only], ["syn-0001", "syn-expired"])
+        self.assertEqual([s["receipt"]["record_id"] for s in county_only], ["syn-0001"])
         # Asking for a New York City county returns nothing and makes no request.
         self.assertEqual(
             list(
@@ -355,6 +356,66 @@ class UsFederalConnectorsTest(unittest.TestCase):
         self.assertIn("429", str(ctx.exception))
         self.assertIn("3600", str(ctx.exception))
         self.assertEqual(len(calls), 1)
+
+    def _sam_ids(self, *rows, **kwargs):
+        opener = csv_opener(sam_csv(list(rows)))
+        found = sam_opportunities.fetch(state="NY", opener=opener, retrieved_at=FIXED_TS, synthetic=True, **kwargs)
+        return [s["receipt"]["record_id"] for s in found]
+
+    def test_sam_never_lists_a_bid_whose_deadline_has_passed(self):
+        # Seen live on 2026-12-27: a 2018 roofing bid still marked Active, listed ten times.
+        old = {"PostedDate": "2018-09-10 08:00:00", "ResponseDeadLine": "2018-09-11 14:00:00+00:00", "ArchiveDate": "2018-09-26"}
+        self.assertEqual(self._sam_ids(*[sam_row(f"syn-old-{n}", **{"Sol#": "W1-OLD"}, **old) for n in range(10)]), [])
+        self.assertEqual(self._sam_ids(sam_row("syn-late", ArchiveDate="2032-12-31", ResponseDeadLine="2026-03-04")), [])
+        self.assertEqual(self._sam_ids(sam_row("syn-gone", ResponseDeadLine="", ArchiveDate="2026-02-20")), [])
+        self.assertEqual(self._sam_ids(sam_row("syn-today", ResponseDeadLine=FIXED_TS[:10])), ["syn-today"])
+        self.assertEqual(self._sam_ids(sam_row("syn-open-ended", ResponseDeadLine="", ArchiveDate="")), ["syn-open-ended"])
+
+    def test_sam_lists_a_solicitation_once_and_trusts_its_newest_notice(self):
+        same = {"Sol#": "W1-SAME"}
+        self.assertEqual(self._sam_ids(sam_row("syn-new", **same), sam_row("syn-older", **{"Sol#": "w1-same"})), ["syn-new"])
+        self.assertEqual(self._sam_ids(sam_row("syn-awarded", Type="Award Notice", **same), sam_row("syn-older", **same)), [])
+        self.assertEqual(self._sam_ids(sam_row("syn-closed", ResponseDeadLine="2026-05-01", **same), sam_row("syn-older", **same)), [])
+        other = dict(same, **{"Department/Ind.Agency": "DEPARTMENT OF OTHER AFFAIRS"})
+        self.assertEqual(self._sam_ids(sam_row("syn-a", **same), sam_row("syn-b", **other)), ["syn-a", "syn-b"])
+
+    def test_trade_filter_returns_only_that_trade(self):
+        rows = [sam_row("syn-hvac"), sam_row("syn-clean", NaicsCode="561720"), sam_row("syn-snow", NaicsCode="561730")]
+        self.assertEqual(self._sam_ids(*rows, naics=_naics.naics_for_trade("commercial_cleaning")), ["syn-clean"])
+        self.assertEqual(self._sam_ids(*rows, naics=_naics.naics_for_trade("snow_paving")), ["syn-snow"])
+
+    def test_awards_leave_out_ended_contracts_and_list_the_soonest_to_end_first(self):
+        ends = ["2032-01-01", "2027-09-30", "2027-02-01", "2026-01-31", "2019-01-31"]
+        pages = [ends[:2], ends[2:]]
+        asked, details = [], []
+
+        def search(url, body):
+            asked.append(body["page"])
+            rows = [{"generated_internal_id": f"SYN_{e}", "End Date": e} for e in pages[body["page"] - 1]]
+            return {"results": rows, "page_metadata": {"hasNext": True}}
+
+        def detail(url):
+            end = url.rstrip("/").rsplit("SYN_", 1)[1]
+            details.append(end)
+            return {
+                "generated_unique_award_id": f"SYN_{end}", "piid": f"SYN-{end}", "date_signed": "2023-01-01",
+                "period_of_performance": {"start_date": "2023-01-01", "end_date": end},
+                "place_of_performance": {"state_code": "NY", "county_name": "Onondaga"},
+                "latest_transaction_contract_data": {"naics": "561720"},
+            }
+
+        def run(**kwargs):
+            asked.clear(), details.clear()
+            found = usaspending_awards.fetch(
+                state="NY", search_fetcher=search, detail_fetcher=detail, retrieved_at="2026-12-27T00:00:00Z", synthetic=True, **kwargs
+            )
+            return [s["event_date"] for s in found]
+
+        self.assertEqual(run(ends_by="2027-12-27"), ["2027-02-01", "2027-09-30"])
+        self.assertEqual(asked, [1, 2], "stops once contracts have ended")
+        self.assertEqual(details, ["2027-02-01", "2027-09-30"], "looks up only what it shows")
+        pages[:] = [ends]
+        self.assertEqual(run(), ends[:3])
 
     def test_sam_extract_cache_file_and_cli(self):
         rows = [sam_row("syn-0001"), sam_row("syn-0002")]

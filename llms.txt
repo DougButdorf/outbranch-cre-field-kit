@@ -18,4 +18,5 @@ Not available: cooling tower water treatment leads. The NYS cooling tower regist
 - [Trades](https://github.com/DougButdorf/outbranch-cre-field-kit/tree/main/trades): one page per trade
 
 ## Optional
-- [Outbranch Lead Engine](https://cre.outbranch.net): hosted enrichment, ranking, monitoring and delivery by trade and territory (in build for NY focus regions)
+- [Exclusive coverage check](https://cre.outbranch.net/lead-engine/offers.json): status, price and terms by sector and market in New York outside New York City. One company per pair. Only `eligible` means it can be bought.
+- [Sector and market ids](https://github.com/DougButdorf/outbranch-cre-field-kit/blob/main/coverage/sectors.json)

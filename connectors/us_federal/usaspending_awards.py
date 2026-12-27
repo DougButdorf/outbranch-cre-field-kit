@@ -21,6 +21,7 @@ Dry-run by default: prints an ``outbranch.trade_signal.v0`` JSON array to stdout
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import urllib.parse
@@ -46,6 +47,8 @@ from connectors._common import (  # noqa: E402
     utcnow_iso,
 )
 from connectors.us_federal._naics import (  # noqa: E402
+    add_trade_argument,
+    naics_for_trade,
     ALL_FEDERAL_TRADES,
     DEFAULT_TRADE_NAICS,
     normalize_state,
@@ -235,6 +238,7 @@ def fetch(
     state: str | None = None,
     naics: list[str] | tuple[str, ...] | None = None,
     include_nyc: bool = False,
+    ends_by: str | None = None,
     page_size: int = 25,
     search_fetcher: Callable[[str, dict[str, Any]], Any] = _default_search_fetcher,
     detail_fetcher: Callable[[str], Any] = _default_detail_fetcher,
@@ -267,9 +271,14 @@ def fetch(
         filters["time_period"] = [{"start_date": since_iso, "end_date": "2035-12-31"}]
 
     ts = retrieved_at or utcnow_iso()
+    last_day = parse_since(ends_by)
+    if last_day:
+        # The API sorts by end date but cannot filter on it, so page down to the window.
+        page_size = 100
     seen_ids: set[str] = set()
     emitted = 0
     page = 1
+    window: list[dict[str, Any]] = []
 
     while True:
         body: dict[str, Any] = {
@@ -291,9 +300,20 @@ def fetch(
         if not isinstance(results, list) or not results:
             break
 
-        for row in results:
-            if not isinstance(row, dict):
+        rows = [row for row in results if isinstance(row, dict)]
+        # Latest end date first: once a contract has already ended, so has every one after it.
+        running = [row for row in rows if (clean_date(row.get("End Date")) or ts[:10]) >= ts[:10]]
+        reached_ended = len(running) < len(rows)
+        if last_day:
+            window += [row for row in running if (clean_date(row.get("End Date")) or "9999") <= last_day]
+            more = isinstance(resp, dict) and bool(resp.get("page_metadata", {}).get("hasNext"))
+            if more and not reached_ended:
+                page += 1
                 continue
+            running = window[::-1]  # soonest to end first
+            reached_ended = True
+
+        for row in running:
             uid = clean_text(row.get("generated_internal_id"))
             if not uid or uid in seen_ids:
                 continue
@@ -319,10 +339,25 @@ def fetch(
             if emitted >= limit:
                 return
 
+        if reached_ended:
+            break
         has_next = bool(resp.get("page_metadata", {}).get("hasNext")) if isinstance(resp, dict) else False
         if not has_next or len(results) < min(page_size, 100):
             break
         page += 1
+
+
+def _add_arguments(parser: argparse.ArgumentParser) -> None:
+    add_trade_argument(parser)
+    parser.add_argument(
+        "--ends-by",
+        default=None,
+        help="Only contracts still running that end by this date (YYYY-MM-DD), soonest first.",
+    )
+
+
+def _kwargs_from_args(args: argparse.Namespace) -> dict[str, Any]:
+    return {"ends_by": args.ends_by, "naics": naics_for_trade(args.trade) if args.trade else None}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -333,6 +368,8 @@ def main(argv: list[str] | None = None) -> int:
         argv=argv,
         supports_county=SUPPORTS_COUNTY_FILTER,
         supports_state=True,
+        add_arguments=_add_arguments,
+        kwargs_from_args=_kwargs_from_args,
     )
 
 

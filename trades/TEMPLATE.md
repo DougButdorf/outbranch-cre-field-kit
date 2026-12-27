@@ -50,7 +50,7 @@ A draft page may be merged while connectors are still being added, if every open
 - [ ] Coverage names covered, thin and unsupported from a measured run.
 - [ ] No claim of nationwide live coverage, validated predictive accuracy, or an available exclusive territory.
 - [ ] The page says output is a demand signal, not a confirmed buyer.
-- [ ] The Lead Engine line says it is in build and not available.
+- [ ] The exclusive coverage line links the live offer check for this sector and does not call any market available.
 - [ ] No real data, client requests, credentials or contact lists anywhere.
 - [ ] While any source on the page is `to_verify`, no worked example copies record content: status, dates, names, addresses or coordinates.
 - [ ] No restricted source is used for prospecting, shown as an example, or counted as coverage.

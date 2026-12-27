@@ -336,6 +336,9 @@
         "solar_electrical",
         "elevator_services",
         "environmental_mep",
+        "commercial_cleaning",
+        "snow_paving",
+        "landscaping",
         "general"
       ],
       "signal": "Active federal contract opportunities by trade NAICS code, from SAM.gov's public daily extract",
@@ -362,6 +365,9 @@
         "solar_electrical",
         "elevator_services",
         "environmental_mep",
+        "commercial_cleaning",
+        "snow_paving",
+        "landscaping",
         "general"
       ],
       "signal": "Federal trade-service contract awards with performance end dates and incumbent contractors",

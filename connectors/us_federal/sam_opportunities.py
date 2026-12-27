@@ -67,6 +67,8 @@ from connectors._common import (  # noqa: E402
     utcnow_iso,
 )
 from connectors.us_federal._naics import (  # noqa: E402
+    add_trade_argument,
+    naics_for_trade,
     ALL_FEDERAL_TRADES,
     DEFAULT_TRADE_NAICS,
     normalize_state,
@@ -357,6 +359,7 @@ def fetch(
     naics_list = {str(n).strip() for n in (naics or DEFAULT_TRADE_NAICS)}
     ts = retrieved_at or utcnow_iso()
     seen_ids: set[str] = set()
+    seen_solicitations: set[tuple[str, str]] = set()
     emitted = 0
     older_in_a_row = 0
 
@@ -377,6 +380,18 @@ def fetch(
                         return  # the file is newest first, so nothing newer follows
                     continue
                 older_in_a_row = 0
+            # Each amendment is its own row, newest first. Only the newest says whether the
+            # bid is still open, so an award or a passed deadline there closes the older rows.
+            solicitation = clean_text(record.get("Sol#"))
+            if solicitation:
+                key = (clean_text(record.get("Department/Ind.Agency")) or "", solicitation.upper())
+                if key in seen_solicitations:
+                    continue
+                seen_solicitations.add(key)
+            # The extract keeps "active" notices for years after their deadline.
+            closes = clean_date(record.get("ResponseDeadLine")) or clean_date(record.get("ArchiveDate"))
+            if closes and closes < ts[:10]:
+                continue
             if not _yes(record.get("Active")):
                 continue
             notice_type = clean_text(record.get("Type")) or clean_text(record.get("BaseType")) or ""
@@ -414,6 +429,7 @@ def fetch(
 
 
 def _add_arguments(parser: argparse.ArgumentParser) -> None:
+    add_trade_argument(parser)
     parser.add_argument(
         "--cache-file",
         default=None,
@@ -426,7 +442,7 @@ def _add_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def _kwargs_from_args(args: argparse.Namespace) -> dict[str, Any]:
-    return {"cache_file": args.cache_file}
+    return {"cache_file": args.cache_file, "naics": naics_for_trade(args.trade) if args.trade else None}
 
 
 def main(argv: list[str] | None = None) -> int:

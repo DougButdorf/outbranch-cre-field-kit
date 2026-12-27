@@ -15,6 +15,9 @@ Reuse terms: the eight New York sources are recorded as `verified` in the catalo
 | `roofing` | [roofing.md](roofing.md) |
 | `elevator_services` | [elevator-services.md](elevator-services.md) |
 | `post_construction_cleaning` | [post-construction-cleaning.md](post-construction-cleaning.md) |
+| `commercial_cleaning` | [commercial-cleaning.md](commercial-cleaning.md) |
+| `snow_paving` | [snow-paving.md](snow-paving.md) |
+| `landscaping` | [landscaping.md](landscaping.md) |
 | `general` | catch-all for sources that are not trade-specific. No page. |
 
 New trade: add a page here and use the id in `connectors/sources.json`.
