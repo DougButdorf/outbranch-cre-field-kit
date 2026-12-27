@@ -181,7 +181,8 @@ def render_status(source_ids: list, catalog: dict, date: str, sha: str) -> list:
     for sid in source_ids:
         e = catalog[sid]
         parts.append(f"{code(sid)} is {code(e.get('status'))} with reuse terms {code(e.get('redistribution'))}")
-    text = (f"**Status:** draft page, refreshed {date} against main at commit {code(sha)}. "
+    # The commit is whatever --sha names, which is not always on main, so the page does not say main.
+    text = (f"**Status:** draft page, refreshed {date} at commit {code(sha)}. "
             + "; ".join(parts) + ". The inferences on this page are recipes, not validated predictions.")
     if any(is_restricted(catalog[s]) for s in source_ids):
         text += " A restricted source gets no worked example, no recipe and no coverage count on this page."
@@ -223,7 +224,7 @@ def render_example(source_id: str, county: str, prompt: str, catalog: dict, runn
         return out + [f"A run for {county} returned no signal from {code(source_id)}. That is a correct result, not an error.", ""]
     signal = scrub(signals[0])  # scrubbed first: nothing with a contact detail is ever printed
     receipt = signal.get("receipt", {})
-    out += [f"Run on {date} against main at commit {code(sha)}, with no account or key.", "",
+    out += [f"Run on {date} at commit {code(sha)}, with no account or key.", "",
             f'Prompt the operator gave: "{prompt}"', "", "Command:", "", "    " + command_text(source_id, county, limit), ""]
     if example_mode(entry) == "output":
         out += [f"Output, as printed. The catalog records this source's reuse terms as {code('verified')} (published "
@@ -248,7 +249,7 @@ def render_coverage(source_ids: list, catalog: dict, runner: Any, markets: list,
     counties = ny.get("counties", [])
     priority = [c for r in ny.get("priority_regions", []) for c in r.get("counties", [])]
     out = ["## Coverage", "",
-           f"Measured on {date} with statewide dry runs against main at commit {code(sha)}. A county counts as thin "
+           f"Measured on {date} with statewide dry runs at commit {code(sha)}. A county counts as thin "
            f"for a trade when a run returns fewer than {THIN_BELOW} signals.", ""]
     for sid in source_ids:
         if is_restricted(catalog[sid]):

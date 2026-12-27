@@ -13,6 +13,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESTRICTED_NY = {"us_ny.doh_cooling_towers"}
+# Catalogued, read, and deliberately without a connector: these datasets have no county
+# or coordinate for where the work is done, so a connector could honour neither the county
+# filters nor the New York City exclusion (Pip, 2026-12-23).
+PLANNED_NY = {
+    "us_ny.abo_procurement_ida",
+    "us_ny.abo_procurement_local_authorities",
+    "us_ny.abo_procurement_ldc",
+    "us_ny.abo_procurement_state_authorities",
+}
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -78,7 +87,15 @@ class UsNyConnectorsTest(unittest.TestCase):
         catalog_ny = {
             s["id"]: s for s in self.sources["sources"] if s["id"].startswith("us_ny.")
         }
-        self.assertEqual(set(CONNECTORS.keys()), set(catalog_ny.keys()))
+        self.assertEqual(set(CONNECTORS.keys()) | PLANNED_NY, set(catalog_ny.keys()))
+        for planned in PLANNED_NY:
+            entry = catalog_ny[planned]
+            self.assertEqual(entry["status"], "planned")
+            # Only the state-authority dataset has its own unique id column (transaction_number).
+            self.assertEqual(entry["id_field"], "transaction_number" if planned.endswith("state_authorities") else None)
+            self.assertIn("No connector", entry["notes"])
+            self.assertIn("no county or coordinate", entry["notes"])
+            self.assertEqual(entry["redistribution"], "verified")
         for sid, mod in CONNECTORS.items():
             entry = catalog_ny[sid]
             self.assertEqual(mod.SOURCE_ID, sid)
@@ -145,13 +162,14 @@ class UsNyConnectorsTest(unittest.TestCase):
     def test_only_active_sources_emit_real_signals(self):
         from connectors import _common
         for sid, status in (("us_il.chicago_building_permits", "reference_only"),
-                            ("us_federal.sam_opportunities", "planned"),
+                            ("us_ny.abo_procurement_ida", "planned"),
                             ("us_federal.osha_inspections", "planned")):
             self.assertEqual(_common.catalog_entry(sid)["status"], status)
             with self.assertRaises(_common.RestrictedSourceError):
                 _common.require_active(sid)
         _common.require_active("us_ny.nyserda_solar")  # active: no error
-
+        _common.require_active("us_ny.abo_ida_projects")
+        _common.require_active("us_federal.sam_opportunities")
     def test_receipt_redistribution_cannot_be_overridden(self):
         from connectors import _common
         import inspect
@@ -701,6 +719,89 @@ class UsNyConnectorsTest(unittest.TestCase):
             )
             self.assertEqual(json.loads(proc.stdout), [])
             self.assertEqual(proc.stderr, "", f"unexpected stderr for {mod}: {proc.stderr!r}")
+
+    def test_nyserda_solar_emits_street_address_only_for_non_residential(self):
+        """Pip, 2026-12-23: 3x8r-34rs now publishes street_address and purchase_type for
+        non-residential projects. NYSERDA's dictionary says a blank street address means
+        the project is residential (a home) or the address is unavailable. A residential
+        row's address is never emitted, even when a caller asks for residential rows."""
+        non_res = {
+            "project_number": "SYN-SOLAR-ADDR",
+            "city": "Example City",
+            "county": "Onondaga",
+            "zip_code": "13202",
+            "sector": "Non-Residential",
+            "street_address": "10 Example Pkwy",
+            "purchase_type": "Power Purchase Agreement",
+            "project_status": "Complete",
+            "date_install": "2020-05-01T00:00:00.000",
+            "totalnameplatekwdc": "500.0",
+        }
+        no_address = dict(non_res, project_number="SYN-SOLAR-NOADDR", street_address=" ", purchase_type=None)
+        residential = dict(
+            non_res,
+            project_number="SYN-SOLAR-RES",
+            sector="Residential",
+            street_address="99 Example Home St",
+            purchase_type="Lease",
+        )
+        rows = [non_res, no_address, residential]
+        results = list(
+            nyserda_solar.fetch(
+                limit=10,
+                include_residential=True,
+                fetcher=lambda url, params=None: rows if (params or {}).get("$offset", 0) == 0 else [],
+                retrieved_at=FIXED_TS,
+                synthetic=True,
+            )
+        )
+        by_id = {s["signal_id"]: s for s in results}
+        self.assertEqual(len(results), 3)
+        for sig, raw in zip(results, rows):
+            self._assert_strict_signal(sig, raw)
+        with_address = by_id["us_ny.nyserda_solar:SYN-SOLAR-ADDR"]
+        self.assertEqual(with_address["address"], "10 Example Pkwy")
+        self.assertIn("Purchase type: Power Purchase Agreement", with_address["observed"])
+        without_address = by_id["us_ny.nyserda_solar:SYN-SOLAR-NOADDR"]
+        self.assertIsNone(without_address["address"])
+        self.assertFalse(any(o.startswith("Purchase type") for o in without_address["observed"]))
+        home = by_id["us_ny.nyserda_solar:SYN-SOLAR-RES"]
+        self.assertIsNone(home["address"])
+        self.assertNotIn("Example Home St", json.dumps(home))
+
+    def test_cli_says_on_stderr_when_output_was_cut_off(self):
+        """Pip, 2026-12-23: the default --limit 100 hid that a county had more matches.
+        The CLI asks for one more signal than the limit, so the note is printed only when
+        more records really matched."""
+        pool = [{"signal_id": f"x:{i}"} for i in range(5)]
+
+        def run(argv):
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = _common.run_connector_cli(
+                    source_id="us_ny.nyserda_solar",
+                    description="test",
+                    fetch_fn=lambda **k: iter(pool[: k["limit"]]),
+                    argv=argv,
+                )
+            return code, json.loads(out.getvalue()), err.getvalue()
+
+        code, shown, err = run(["--limit", "2"])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(shown), 2)
+        self.assertIn("cut off at --limit 2", err)
+        self.assertIn("More than 2 records matched", err)
+
+        code, shown, err = run(["--limit", "5"])  # exactly the limit matched: nothing was cut
+        self.assertEqual(len(shown), 5)
+        self.assertNotIn("cut off", err)
+
+        code, shown, err = run(["--limit", "50"])
+        self.assertEqual(len(shown), 5)
+        self.assertNotIn("cut off", err)
+
+        code, shown, err = run(["--limit", "0"])  # no request beyond zero
+        self.assertEqual((code, shown, err), (0, [], ""))
 
 
 if __name__ == "__main__":

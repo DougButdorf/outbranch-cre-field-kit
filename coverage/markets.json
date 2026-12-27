@@ -3,7 +3,7 @@
   "updated": "2026-12-18",
   "note": "Coverage tiers describe what this open kit and the hosted Outbranch Lead Engine can honestly serve today. 'focus' means we build and verify there first. Nothing here implies a market is open for sale.",
   "tiers": {
-    "focus": "Where we build and verify first. Public connectors are being added; connectors/sources.json status is authoritative for what runs today. Hosted Lead Engine coverage is in build and not available yet.",
+    "focus": "Where we build and verify first. Public connectors are being added; connectors/sources.json status is authoritative for what runs today. For exclusive coverage, only the live offer check in coverage/sectors.json says what can be bought.",
     "foundation": "Same interface; public connectors may be added. No hosted Lead Engine coverage.",
     "planned": "Interface ready; no connectors yet. Contributions welcome."
   },

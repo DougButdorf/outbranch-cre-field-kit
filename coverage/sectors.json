@@ -1,0 +1,152 @@
+{
+  "schema_version": "outbranch.sectors.v0",
+  "note": "The sector and market ids used by this kit and by Outbranch's exclusive coverage. Being listed here does not mean a pair can be bought: only the live offer check says that.",
+  "offers_url": "https://cre.outbranch.net/lead-engine/offers.json",
+  "sectors": [
+    {
+      "id": "commercial_cleaning",
+      "name": "Commercial cleaning"
+    },
+    {
+      "id": "hvac_mep",
+      "name": "Heating and cooling"
+    },
+    {
+      "id": "snow_paving",
+      "name": "Snow and paving"
+    },
+    {
+      "id": "landscaping",
+      "name": "Landscaping"
+    },
+    {
+      "id": "roofing",
+      "name": "Roofing"
+    },
+    {
+      "id": "solar_electrical",
+      "name": "Commercial solar"
+    },
+    {
+      "id": "elevator_services",
+      "name": "Elevator services"
+    },
+    {
+      "id": "environmental_mep",
+      "name": "Environmental services"
+    }
+  ],
+  "markets": [
+    {
+      "id": "western-ny",
+      "name": "Western New York",
+      "counties": [
+        "Allegany",
+        "Cattaraugus",
+        "Chautauqua",
+        "Erie",
+        "Niagara"
+      ]
+    },
+    {
+      "id": "finger-lakes",
+      "name": "Finger Lakes",
+      "counties": [
+        "Genesee",
+        "Livingston",
+        "Monroe",
+        "Ontario",
+        "Orleans",
+        "Seneca",
+        "Wayne",
+        "Wyoming",
+        "Yates"
+      ]
+    },
+    {
+      "id": "southern-tier",
+      "name": "Southern Tier",
+      "counties": [
+        "Broome",
+        "Chemung",
+        "Chenango",
+        "Delaware",
+        "Schuyler",
+        "Steuben",
+        "Tioga",
+        "Tompkins"
+      ]
+    },
+    {
+      "id": "central-ny",
+      "name": "Central New York",
+      "counties": [
+        "Cayuga",
+        "Cortland",
+        "Madison",
+        "Onondaga",
+        "Oswego"
+      ]
+    },
+    {
+      "id": "north-country",
+      "name": "North Country",
+      "counties": [
+        "Clinton",
+        "Essex",
+        "Franklin",
+        "Hamilton",
+        "Jefferson",
+        "Lewis",
+        "St. Lawrence"
+      ]
+    },
+    {
+      "id": "mohawk-valley",
+      "name": "Mohawk Valley",
+      "counties": [
+        "Fulton",
+        "Herkimer",
+        "Montgomery",
+        "Oneida",
+        "Otsego",
+        "Schoharie"
+      ]
+    },
+    {
+      "id": "capital-region",
+      "name": "Capital Region",
+      "counties": [
+        "Albany",
+        "Columbia",
+        "Greene",
+        "Rensselaer",
+        "Saratoga",
+        "Schenectady",
+        "Warren",
+        "Washington"
+      ]
+    },
+    {
+      "id": "hudson-valley",
+      "name": "Hudson Valley",
+      "counties": [
+        "Dutchess",
+        "Orange",
+        "Putnam",
+        "Rockland",
+        "Sullivan",
+        "Ulster",
+        "Westchester"
+      ]
+    },
+    {
+      "id": "long-island",
+      "name": "Long Island",
+      "counties": [
+        "Nassau",
+        "Suffolk"
+      ]
+    }
+  ]
+}

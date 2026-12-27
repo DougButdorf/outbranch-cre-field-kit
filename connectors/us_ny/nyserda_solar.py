@@ -59,12 +59,22 @@ def normalize_row(
     county = normalize_county(row.get("county"))
     locality = clean_text(row.get("city")) or clean_text(row.get("incorporated_municipality"))
     zip_code = clean_zip(row.get("zip_code"))
+    # NYSERDA publishes street_address for non-residential projects only (for a
+    # residential project the address would be a home). Keep that line here too: the
+    # address is emitted only when the row itself says its sector is Non-Residential,
+    # whatever the caller asked for.
+    sector = clean_text(row.get("sector"))
+    street_address = (
+        clean_text(row.get("street_address"))
+        if sector is not None and sector.lower() == "non-residential"
+        else None
+    )
+    purchase_type = clean_text(row.get("purchase_type"))
     geo = make_geo(clean_float(row.get("latitude")), clean_float(row.get("longitude")))
     if geo is None:
         geo = extract_georeference(row.get("georeference"))
 
     kw = clean_float(row.get("totalnameplatekwdc"))
-    sector = clean_text(row.get("sector"))
     status = clean_text(row.get("project_status"))
     contractor = clean_text(row.get("contractor"))
     inv_mfr = clean_text(row.get("inverter_manufacturer"))
@@ -103,6 +113,8 @@ def normalize_row(
         observed.append(f"Sector: {sector}")
     if status:
         observed.append(f"Project status: {status}")
+    if purchase_type:
+        observed.append(f"Purchase type: {purchase_type}")
     if kw is not None:
         observed.append(f"Total nameplate capacity: {kw:.1f} kW DC")
     if install_date:
@@ -137,7 +149,7 @@ def normalize_row(
         jurisdiction=JURISDICTION,
         county=county,
         locality=locality,
-        address=None,
+        address=street_address,
         geo=geo,
         trades=TRADES,
         signal_type=SIGNAL_TYPE,

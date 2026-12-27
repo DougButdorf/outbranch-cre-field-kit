@@ -14,12 +14,14 @@ from typing import Any
 _MODULES = {
     "sam_opportunities": "us_federal.sam_opportunities",
     "usaspending_awards": "us_federal.usaspending_awards",
+    "usac_erate_470": "us_federal.usac_erate_470",
 }
 
 __all__ = [
     "CONNECTORS",
     "sam_opportunities",
     "usaspending_awards",
+    "usac_erate_470",
 ]
 
 
