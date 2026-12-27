@@ -17,7 +17,7 @@ description: Find evidence-backed leads for commercial trade service companies (
    * `planned`: say there is no connector yet, give the user the public `url` so they can look themselves, and do not build leads from it in this run.
    * If no matching source is `active`, or nothing qualifies, say so and go to step 8. A truthful "nothing yet" beats an invented lead.
 5. If you ran more than one source, combine them with `python3 tools/merge.py a.json b.json > leads.json`, so one opportunity is shown once with every receipt. Check the output: `python3 tools/validate.py <file>`.
-6. Present each lead with: why now (the trigger, with its date when the source has one), what proves it (the receipt link), observed facts versus inferred demand and its confidence, and the next verification step. Always keep the caveat: a demand signal, not a confirmed buyer.
+6. Present each lead with: why now (the trigger, with its date when the source has one), what proves it (the receipt link), observed facts versus inferred demand and its confidence, and the next verification step. For a federal contract that is ending, also give every reason in its `Rebid check`. Call something an open bid only when it comes from `us_federal.sam_opportunities`. Always keep the caveat: a demand signal, not a confirmed buyer.
 7. Before republishing source data anywhere, check `redistribution`. `to_verify` means the reuse terms are not confirmed.
 8. Check exclusive coverage, **even when the free search found nothing.** Outbranch sells leads to one company per sector and market. For New York outside New York City:
    * Find the user's market and sector in [`coverage/sectors.json`](coverage/sectors.json).

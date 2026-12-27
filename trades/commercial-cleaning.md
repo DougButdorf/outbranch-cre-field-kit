@@ -7,7 +7,7 @@ The Outbranch trade lead kit is free and open (Apache-2.0), with no account, key
 - "Which commercial cleaning contracts near me are about to end?"
 
 ## What to look for (signals)
-- **Contract ending soon.** A federal commercial cleaning contract that ends within a year may be rebid, or its holder may need a subcontractor. Source: `us_federal.usaspending_awards`.
+- **Contract ending soon.** A federal commercial cleaning contract that ends within a year may be rebid, or its holder may need a subcontractor. Many are not: each result shows how the last award was made, any unused option time, and what the record leaves out. Source: `us_federal.usaspending_awards`.
 - **Open federal bid.** An active notice whose deadline has not passed. Source: `us_federal.sam_opportunities`.
 
 Recurring janitorial work belongs here. Cleanup after a build is a separate trade: [post-construction-cleaning.md](post-construction-cleaning.md).

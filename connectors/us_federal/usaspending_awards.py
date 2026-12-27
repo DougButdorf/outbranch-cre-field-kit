@@ -46,6 +46,7 @@ from connectors._common import (  # noqa: E402
     run_connector_cli,
     utcnow_iso,
 )
+from connectors.us_federal._rebid import rebid_check  # noqa: E402
 from connectors.us_federal._naics import (  # noqa: E402
     add_trade_argument,
     naics_for_trade,
@@ -119,7 +120,7 @@ def normalize_row(
 
     period = award.get("period_of_performance") if isinstance(award.get("period_of_performance"), dict) else {}
     start_date = clean_date(period.get("start_date") or award.get("date_signed"))
-    end_date = clean_date(period.get("end_date") or period.get("potential_end_date"))
+    end_date = clean_date(period.get("end_date"))
     event_date = end_date or start_date
 
     tx = (
@@ -176,6 +177,8 @@ def normalize_row(
         observed.append(f"Period of performance start: {start_date}")
     if end_date:
         observed.append(f"Period of performance end: {end_date}")
+    rebid = rebid_check(award)
+    observed.extend(rebid["observed"])
     if zip_code:
         observed.append(f"Place of performance ZIP: {zip_code}")
     observed.append(f"Public USAspending award page: https://www.usaspending.gov/award/{award_uid}")
@@ -202,16 +205,10 @@ def normalize_row(
         event_date=event_date,
         why_now=why_now,
         observed=observed,
-        demand="Federal facility service contract renewal, re-compete, or incumbent subcontracting opportunity",
-        basis=(
-            "Federal trade-service awards with documented NAICS codes and performance end dates "
-            "identify facilities with recurring contract spend and upcoming renewal windows."
-        ),
+        demand=rebid["demand"],
+        basis=rebid["basis"],
         confidence="low",
-        next_step=(
-            "Check SAM.gov for a follow-on solicitation or contact the incumbent contractor and "
-            "contracting office ahead of the contract end date."
-        ),
+        next_step=rebid["next_step"],
         receipt=receipt,
         synthetic=synthetic,
     )

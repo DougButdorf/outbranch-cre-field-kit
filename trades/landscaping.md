@@ -7,7 +7,7 @@ The Outbranch trade lead kit is free and open (Apache-2.0), with no account, key
 - "Which commercial landscaping contracts near me are about to end?"
 
 ## What to look for (signals)
-- **Contract ending soon.** A federal commercial landscaping contract that ends within a year may be rebid, or its holder may need a subcontractor. Source: `us_federal.usaspending_awards`.
+- **Contract ending soon.** A federal commercial landscaping contract that ends within a year may be rebid, or its holder may need a subcontractor. Many are not: each result shows how the last award was made, any unused option time, and what the record leaves out. Source: `us_federal.usaspending_awards`.
 - **Open federal bid.** An active notice whose deadline has not passed. Source: `us_federal.sam_opportunities`.
 
 The same industry code covers grounds care sold with snow plowing, so these results also appear under `snow_paving`.

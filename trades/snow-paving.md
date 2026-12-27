@@ -7,7 +7,7 @@ The Outbranch trade lead kit is free and open (Apache-2.0), with no account, key
 - "Which snow removal and paving contracts near me are about to end?"
 
 ## What to look for (signals)
-- **Contract ending soon.** A federal snow removal and paving contract that ends within a year may be rebid, or its holder may need a subcontractor. Source: `us_federal.usaspending_awards`.
+- **Contract ending soon.** A federal snow removal and paving contract that ends within a year may be rebid, or its holder may need a subcontractor. Many are not: each result shows how the last award was made, any unused option time, and what the record leaves out. Source: `us_federal.usaspending_awards`.
 - **Open federal bid.** An active notice whose deadline has not passed. Source: `us_federal.sam_opportunities`.
 
 Read every title. These codes also hold grounds care, highway work and unrelated building services, so some results will not be snow or paving work.

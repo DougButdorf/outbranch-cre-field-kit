@@ -47,8 +47,9 @@ def _keys(sig: dict[str, Any]) -> set[tuple[str, ...]]:
     return keys
 
 
-def _strength(sig: dict[str, Any]) -> tuple[bool, str]:
-    return ((sig.get("inferred") or {}).get("confidence") == "medium", str(sig.get("event_date") or ""))
+def _strength(sig: dict[str, Any]) -> tuple[bool, bool, str]:
+    # A current notice leads. An ending contract never stands in for one.
+    return (sig.get("signal_type") == "federal_opportunity_active", (sig.get("inferred") or {}).get("confidence") == "medium", str(sig.get("event_date") or ""))
 
 
 def _absorb(kept: dict[str, Any], other: dict[str, Any]) -> None:
